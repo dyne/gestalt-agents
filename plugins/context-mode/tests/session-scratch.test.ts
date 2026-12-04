@@ -183,6 +183,25 @@ describe.skipIf(process.platform === "win32")("v2 managed runtime compatibility"
     expect(fs.readdirSync(context.workspacePath)).toEqual(["tmp"]);
   });
 
+  test("CLI ranks workspace directories and the bound runtime without allocating scratch or following links", () => {
+    const context = v2Owner("usage"); use(context);
+    const temporary = join(context.workspacePath, "tmp");
+    const big = fs.mkdtempSync(join(temporary, "task-"));
+    fs.writeFileSync(join(big, "build"), randomBytes(2 * 1024 * 1024));
+    fs.symlinkSync(big, join(temporary, "alias"));
+    const before = fs.readdirSync(temporary);
+    const report = childProcess.spawnSync(process.execPath, [join(pluginRoot, "cli.bundle.mjs"), "task-usage"], {
+      env: scratchEnvironment(), encoding: "utf8",
+    });
+    expect(report.status, report.stderr).toBe(0);
+    const [header, largest, ...rest] = report.stdout.trim().split("\n");
+    expect(header).toBe("KiB\tDirectory");
+    expect(largest.split("\t")[1]).toBe(JSON.stringify(big));
+    expect(Number(largest.split("\t")[0])).toBeGreaterThanOrEqual(2048);
+    expect(rest.map(row => JSON.parse(row.split("\t")[1])).sort()).toEqual([context.directory, context.runtime.directory].sort());
+    expect(fs.readdirSync(temporary)).toEqual(before);
+  });
+
   test("real MCP startup and execution accept Mobile v2 scratch", async () => {
     const context = v2Owner("mcp-v2");
     const server = await startServer(context);
@@ -449,6 +468,8 @@ test("actual Codex SessionStart and child reminder deliver conditional scratch b
   expect(SESSION_SCRATCH_GUIDANCE).toContain("context-mode task-dir");
   expect(SESSION_SCRATCH_GUIDANCE).toContain("workspace tmp/");
   expect(SESSION_SCRATCH_GUIDANCE).toContain("until Forget");
+  expect(SESSION_SCRATCH_GUIDANCE).toContain("after last use");
+  expect(SESSION_SCRATCH_GUIDANCE).toContain("preserve undelivered work");
 });
 
 async function startServer(context: SessionScratchContext) {

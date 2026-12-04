@@ -7,7 +7,7 @@ import { dirname, isAbsolute, join, parse, resolve, sep } from "node:path";
 export const SESSION_TMP_CONTEXT = "GESTALT_SESSION_TMP_CONTEXT";
 // Canonical generated SessionStart/subagent reminder; keep this conditional
 // so standalone/operator temporary roots retain their documented behavior.
-export const SESSION_SCRATCH_GUIDANCE = "Put task files and temporary checkouts in `context-mode task-dir` under workspace tmp/ (standalone: pass absolute workspace). Inherit validated TMPDIR/TMP/TEMP for runtime. Keep owner until Forget; preserve durable state. See context-mode skill.";
+export const SESSION_SCRATCH_GUIDANCE = "Use `context-mode task-dir` under workspace tmp/ for temporary checkouts (standalone: pass absolute workspace). Inherit TMPDIR/TMP/TEMP. Remove spent task files after last use; preserve undelivered work and the owner until Forget. See context-mode skill.";
 const validId = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}$/.test(value);
 const uuid = value => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value);
 const timestamp = value => typeof value === "string" && Number.isFinite(Date.parse(value));
@@ -198,6 +198,33 @@ export function createTaskDirectory(workspace, environment = process.env) {
     assert(info.isDirectory() && ownUid(info));
     return mkdtempSync(join(root, "task-"));
   });
+}
+
+/** Read-only inventory of workspace scratch directories plus this session's bound runtime. */
+export function taskUsageDirectories(workspace, environment = process.env) {
+  const context = resolveSessionScratch(environment);
+  if (context && workspace !== undefined && workspace !== context.workspacePath)
+    throw new Error("Task workspace differs from the managed session workspace");
+  const selected = workspace ?? context?.workspacePath;
+  if (!selected || !isAbsolute(selected)) throw new Error("Pass an absolute workspace to context-mode task-usage");
+  canonical(selected);
+  const temporary = join(selected, "tmp");
+  const directories = [];
+  try { canonical(temporary); } catch (error) {
+    if (error.code === "ENOENT" && !context) return [];
+    throw error;
+  }
+  assert(ownUid(lstatSync(temporary)));
+  for (const entry of readdirSync(temporary, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const path = join(temporary, entry.name);
+    if (entry.name !== "sessions") { directories.push(path); continue; }
+    privateDirectory(path);
+    for (const owner of readdirSync(path, { withFileTypes: true }))
+      if (owner.isDirectory()) directories.push(join(path, owner.name));
+  }
+  if (context?.runtime) directories.push(context.runtime.directory);
+  return directories;
 }
 
 /** Forward the exact four-variable contract, deriving temp values from ownership. */

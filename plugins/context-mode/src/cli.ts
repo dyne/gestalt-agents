@@ -21,7 +21,7 @@ import { readFileSync, writeFileSync, cpSync, accessSync, existsSync, readdirSyn
 import { request as httpsRequest } from "node:https";
 import { resolve, dirname, join, sep, basename, isAbsolute } from "node:path";
 import { devNull, homedir } from "node:os";
-import { createTaskDirectory, resolveScratchDirectory, scratchEnvironment } from "../scripts/session-scratch.mjs";
+import { createTaskDirectory, resolveScratchDirectory, scratchEnvironment, taskUsageDirectories } from "../scripts/session-scratch.mjs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   detectRuntimes,
@@ -198,6 +198,7 @@ function printHelp(): void {
     "Usage:",
     "  context-mode                         Start MCP server (stdio)",
     "  context-mode task-dir [workspace]     Create a private workspace tmp directory for task files and checkouts",
+    "  context-mode task-usage [workspace]   Show workspace tmp directories and current runtime by disk usage (Unix)",
     "  context-mode index <path>            Index a file or directory into the FTS5 knowledge base",
     "  context-mode search <query...>       Search the current project's FTS5 knowledge base",
     "  context-mode doctor                  Diagnose runtime issues, hooks, FTS5, version",
@@ -232,6 +233,24 @@ if (args[0] === "--help" || args[0] === "-h" || args[0] === "help") {
 } else if (args[0] === "task-dir") {
   if (args.length > 2) throw new Error("Usage: context-mode task-dir [absolute-workspace]");
   console.log(createTaskDirectory(args[1]));
+} else if (args[0] === "task-usage") {
+  if (args.length > 2 || process.platform === "win32") throw new Error("Usage on Unix: context-mode task-usage [absolute-workspace]");
+  const rows: { path: string; kib: number }[] = [];
+  for (const path of taskUsageDirectories(args[1])) {
+    // Independent du calls count shared hard links once within each directory.
+    try {
+      const output = execFileSync("du", ["-skx", path], { encoding: "utf8" });
+      const size = /^(\d+)\s/.exec(output);
+      if (!size) throw new Error("invalid du output");
+      rows.push({ path, kib: Number(size[1]) });
+    } catch {
+      console.error("Could not measure " + JSON.stringify(path));
+      process.exitCode = 1;
+    }
+  }
+  console.log("KiB\tDirectory");
+  for (const { path, kib } of rows.sort((a, b) => b.kib - a.kib || a.path.localeCompare(b.path)))
+    console.log(`${kib}\t${JSON.stringify(path)}`);
 } else if (args[0] === "index") {
   indexCommand(args.slice(1)).then((code) => process.exit(code));
 } else if (args[0] === "search") {

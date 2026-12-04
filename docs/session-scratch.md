@@ -66,6 +66,13 @@ from a repository checkout. After verified delivery, remove clean linked worktre
 using Git before removing the task directory. Keep undelivered work for handoff.
 Existing checkouts outside scratch require individual ownership and delivery checks.
 
+On Unix, `context-mode task-usage` reports allocated KiB by directory, largest
+first. Outside a session, pass the absolute workspace. The report covers
+top-level workspace tmp directories, each session owner under `tmp/sessions`,
+and the calling session's separate runtime directory when present. Each row
+measures one filesystem and counts its hard links once. Shared files can
+contribute to several rows. The command only reads sizes.
+
 Executor scripts and transient fetch output use the workspace owner. Filesystem-tracking preloads
 and MCP readiness sentinels use the short runtime root. Default temporary
 databases and upgrade scratch use the workspace owner. Producer and readiness hooks use the same sentinel resolver.

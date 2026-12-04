@@ -17,7 +17,10 @@ and contents while excluding generated dependencies and build artifacts.
 
 - Routes managed executor scripts, fetched data and temporary databases to
   workspace session storage. Adds `context-mode task-dir` for isolated task
-  files and checkouts. Codex session and child reminders advertise this command.
+  files and checkouts. Codex session and child reminders direct agents to remove
+  spent task files after last use and preserve undelivered work and session owners.
+  Adds a read-only Unix `task-usage` command to rank workspace scratch directories
+  and the calling session's bound runtime by allocated KiB.
   Subprocess temporary variables and readiness sentinels retain their runtime binding.
 
 - Reconciles Codex TOML as byte-preserving logical records instead of deleting

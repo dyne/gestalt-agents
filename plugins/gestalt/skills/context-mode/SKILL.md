@@ -57,10 +57,16 @@ Retain the owning directory until Forget; stop/reopen keeps it. Source, Git
 history, auth, installations, caches, profiles, indexes and workspace
 `.gestalt/context-mode` databases/evidence stay persistent.
 
-At task or Org Plan completion, verify changes are delivered and all consumers
-have finished. Remove each clean linked worktree with `git worktree remove` from
+After a large build, test or checkout, check the task directory's disk usage
+with `du -sh "$task_dir"` on Unix. For workspace disk pressure, run
+`context-mode task-usage` (standalone: pass the absolute workspace) to rank
+scratch directories by allocated KiB. Size alone cannot establish ownership.
+Remove disposable outputs as soon as their last consumer finishes.
+Review the remaining directory before task or Org Plan
+completion, including after a failed attempt. Remove each clean linked worktree
+after verifying its commits are delivered, using `git worktree remove` from
 its owning repository before removing the task directory. Preserve dirty,
-untracked, unpushed or otherwise undelivered work and report its path.
+untracked, unpushed or otherwise undelivered work and report its path and size.
 For disposable local clones use `git clone --no-local` to avoid shared hard links.
 
 ## Tool selection
