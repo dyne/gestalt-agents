@@ -52,21 +52,34 @@ try {
     const source = metadata + `* TODO [#A] Ordinary handoff\n:PROPERTIES:\n${drawer}:END:\n${body}`
       + l1("child").slice(l1("child").indexOf("** TODO"));
     writeFileSync(path, source);
-    assert.equal(readPlan(path).modelPolicyVersion, null);
-    assert.equal(readPlan(path).items[0].modelPolicy, null);
+    assert.equal(readPlan(path).modelPolicyVersion, 1);
+    assert.equal(policy().model, "sol");
     const status = join(directory, "ordinary-status.json");
-    const env = { ...process.env, GESTALT_MOBILE_ORG_PLAN_STATUS_FILE: status };
-    for (const args of [["validate", path], ["signal", path, "authoring-start"], ["supervision-start", path]]) {
+    const env = { ...process.env, GESTALT_MOBILE_ORG_PLAN_STATUS_FILE: status, GESTALT_MOBILE_ORG_PLAN_CAPABILITIES: "l1-model-policy-v1" };
+    for (const args of [["validate", path, "--authored"], ["signal", path, "authoring-start"], ["supervision-start", path]]) {
       const result = spawnSync(helper, args, { env, encoding: "utf8" });
       assert.equal(result.status, 0, result.stderr);
     }
     const publication = JSON.parse(readFileSync(status, "utf8"));
     assert.equal(publication.reason, "supervision-start");
-    assert.equal(publication.modelPolicyVersion, undefined);
-    assert.equal(publication.requiredCapabilities, undefined);
+    assert.equal(publication.modelPolicyVersion, 1);
+    assert.ok(publication.requiredCapabilities.includes("l1-model-policy-v1"));
     assert.equal(readFileSync(path, "utf8"), source);
-    mutate(path, "l1", "simple", "WIP", { consumerAttached: true, consumerCapabilities: [] });
+    mutate(path, "l1", "simple", "WIP", { consumerAttached: true, consumerCapabilities: ["l1-model-policy-v1"] });
     assert.equal(readPlan(path).items[0].state, "WIP");
+  });
+  check("authoring requires classes while execution accepts older plans", () => {
+    const classPlan = header() + l1("simple", "TODO", "UNREVIEWED", "sol");
+    const cases = [
+      header() + l1(),
+      classPlan.replace(":MODEL_FALLBACKS: none", ":MODEL_FALLBACKS: gpt-8-luna"),
+      header(null) + l1("simple", "TODO", "UNREVIEWED", "sol", null),
+    ];
+    for (const source of cases) {
+      writeFileSync(path, source);
+      assert.equal(spawnSync(helper, ["validate", path]).status, 0);
+      assert.notEqual(spawnSync(helper, ["validate", path, "--authored"]).status, 0);
+    }
   });
   check("package exposes schema/local contracts without claiming runtime enforcement", () => {
     assert.ok(packageContract.capabilities.includes("l1-model-policy-v1"));

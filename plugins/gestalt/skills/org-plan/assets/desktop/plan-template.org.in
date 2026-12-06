@@ -2,6 +2,7 @@
 #+SUBTITLE: Example structure; replace paths, skills and commands with verified task details
 #+DATE: 2026-10-25
 #+KEYWORDS: checkout retry reliability
+#+MODEL_POLICY_VERSION: 1
 
 Scope: Retry transient checkout failures without creating duplicate orders.
 Exclusions: Payment-provider migration and unrelated checkout UI redesign.
@@ -13,6 +14,11 @@ skill. Verify all example paths and commands before implementation handoff.
 :ID: checkout-retry
 :SKILLS: $required-task-skill
 :REVIEW_STATUS: UNREVIEWED
+:MODEL: sol
+:REASONING_EFFORT: medium
+:MODEL_RATIONALE: The checkout handler and store have observable concurrency checks.
+:MODEL_FALLBACKS: none
+:MODEL_ESCALATION_TRIGGER: Concurrent duplicates persist despite the atomic store operation.
 :END:
 - Effort :: Estimate: one bounded implementation and review cycle.
 - Goal :: Repeating a checkout request creates at most one order and returns

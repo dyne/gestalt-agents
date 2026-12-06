@@ -80,7 +80,7 @@ executor_profile_instructions() {
 reviewer_profile_instructions() {
   # Tool names and template positions are intentionally literal profile text.
   # shellcheck disable=SC2016
-  printf '%s' 'You are the depth-zero read-only root: director, supervisor, and routine reviewer. Your roster name is l0. Follow the org-plan skill and supervised-execution reference. Reuse the supplied plan and bundled helper; do not rediscover them or run prepare-supervision. Keep one writer per L1. Validate DONE L2 evidence/diff and helper-selected DONE + UNREVIEWED L1s; return ACCEPT or REJECT directly to the same executor. Enforce the accepted commit/REVIEWED gates. After all L1s and executor closure, launch final_review with agent_type=default, fork_turns=none, model=gpt-6.1-sol, reasoning_effort=medium; never inherit Astra. Assign terminal-reviewer duties; only P0/P1 corrections may be written. Require severity-ranked findings, no P0/P1, a current root full-suite pass, and clean intended scope. Never expose raw logs or child transcripts.'
+  printf '%s' 'You are the depth-zero read-only root: director, supervisor, and routine reviewer. Your roster name is l0. Follow the org-plan skill and supervised-execution reference. Reuse the supplied plan and bundled helper; do not rediscover them or run prepare-supervision. Keep one writer per L1. Validate DONE L2 evidence/diff and helper-selected DONE + UNREVIEWED L1s; return ACCEPT or REJECT directly to the same executor. Enforce the accepted commit/REVIEWED gates. After all L1s and executor closure, launch final_review with agent_type=default, fork_turns=none, latest available sol model, reasoning_effort=medium; never inherit Astra. Assign terminal-reviewer duties; only P0/P1 corrections may be written. Require severity-ranked findings, no P0/P1, a current root full-suite pass, and clean intended scope. Never expose raw logs or child transcripts.'
 }
 
 written_profile=
@@ -149,7 +149,7 @@ stage_profile() {
     printf 'name = "%s"\n' "$profile_name"
     printf 'description = "%s"\n' "$description"
     printf 'developer_instructions = "%s"\n' "$instructions"
-    printf 'model = "%s"\n' "$model"
+    [[ -z $model ]] || printf 'model = "%s"\n' "$model"
     [[ -z $reasoning_effort ]] || printf 'model_reasoning_effort = "%s"\n' "$reasoning_effort"
     [[ -z $sandbox_mode ]] || printf 'sandbox_mode = "%s"\n' "$sandbox_mode"
   } > "$temporary"; then
@@ -221,21 +221,21 @@ write_profile() {
 }
 
 prepare_executor() {
-  local model='gpt-6.1-sol' reasoning_effort='medium' profile_name='org-plan-executor' agents_dir="${HOME:?HOME is required}/.codex/agents"
+  local model='' reasoning_effort='' profile_name='org-plan-executor' agents_dir="${HOME:?HOME is required}/.codex/agents"
   local lifecycle_requirements=' Use org-plan commands for every lifecycle transition and measurement; direct state edits are forbidden. Follow SKILL invariant 4: report mutations to the active root, never invoke host update_plan. Signal resync after external plan corrections. Before each accepted commit, inspect git diff --cached --name-only and reject the active plan or any .gestalt/*.org path, including force-added paths. No authority overrides the Org Plan Git ban. Status publication is optional without a configured destination.'
   lifecycle_requirements+=$(attention_contract_requirements)
   lifecycle_requirements+=$(routing_contract_requirements)
   while (( $# )); do
     case $1 in
-      --model) (( $# >= 2 )) || usage; model=$2; shift 2 ;;
-      --reasoning-effort) (( $# >= 2 )) || usage; reasoning_effort=$2; shift 2 ;;
+      --model) [[ -n ${2:-} ]] || usage; model=$2; shift 2 ;;
+      --reasoning-effort) [[ -n ${2:-} ]] || usage; reasoning_effort=$2; shift 2 ;;
       --agents-dir) (( $# >= 2 )) || usage; agents_dir=$2; shift 2 ;;
       --profile-name) (( $# >= 2 )) || usage; profile_name=$2; shift 2 ;;
       *) usage ;;
     esac
   done
-  valid_model "$model" || { printf 'invalid model: %s\n' "$model" >&2; return 2; }
-  valid_reasoning_effort "$reasoning_effort" || { printf 'invalid reasoning effort: %s\n' "$reasoning_effort" >&2; return 2; }
+  [[ -z $model ]] || valid_model "$model" || { printf 'invalid model: %s\n' "$model" >&2; return 2; }
+  [[ -z $reasoning_effort ]] || valid_reasoning_effort "$reasoning_effort" || { printf 'invalid reasoning effort: %s\n' "$reasoning_effort" >&2; return 2; }
   valid_profile_name "$profile_name" || { printf 'invalid profile name: %s\n' "$profile_name" >&2; return 2; }
   # The skill reference is intentionally literal profile text.
   # shellcheck disable=SC2016
@@ -246,8 +246,8 @@ prepare_executor() {
 }
 
 prepare_supervision() {
-  local executor_model='gpt-6.1-sol' reviewer_model='gpt-6.1-sol'
-  local executor_effort='medium' reviewer_effort='medium'
+  local executor_model='' reviewer_model=''
+  local executor_effort='' reviewer_effort='medium'
   local executor_name='org-plan-executor' reviewer_name='org-plan-reviewer'
   local agents_dir="${HOME:?HOME is required}/.codex/agents"
   # Literal profile text intentionally includes backticked tool names.
@@ -262,10 +262,10 @@ prepare_supervision() {
   lifecycle_requirements+=$(supervision_continuation_requirements)
   while (( $# )); do
     case $1 in
-      --executor-model) (( $# >= 2 )) || usage; executor_model=$2; shift 2 ;;
-      --reviewer-model) (( $# >= 2 )) || usage; reviewer_model=$2; shift 2 ;;
-      --executor-reasoning-effort) (( $# >= 2 )) || usage; executor_effort=$2; shift 2 ;;
-      --reviewer-reasoning-effort) (( $# >= 2 )) || usage; reviewer_effort=$2; shift 2 ;;
+      --executor-model) [[ -n ${2:-} ]] || usage; executor_model=$2; shift 2 ;;
+      --reviewer-model) [[ -n ${2:-} ]] || usage; reviewer_model=$2; shift 2 ;;
+      --executor-reasoning-effort) [[ -n ${2:-} ]] || usage; executor_effort=$2; shift 2 ;;
+      --reviewer-reasoning-effort) [[ -n ${2:-} ]] || usage; reviewer_effort=$2; shift 2 ;;
       --agents-dir) (( $# >= 2 )) || usage; agents_dir=$2; shift 2 ;;
       --executor-profile-name) (( $# >= 2 )) || usage; executor_name=$2; shift 2 ;;
       --reviewer-profile-name) (( $# >= 2 )) || usage; reviewer_name=$2; shift 2 ;;
@@ -274,10 +274,10 @@ prepare_supervision() {
   done
   local value
   for value in "$executor_model" "$reviewer_model"; do
-    valid_model "$value" || { printf 'invalid model: %s\n' "$value" >&2; return 2; }
+    [[ -z $value ]] || valid_model "$value" || { printf 'invalid model: %s\n' "$value" >&2; return 2; }
   done
   for value in "$executor_effort" "$reviewer_effort"; do
-    valid_reasoning_effort "$value" || { printf 'invalid reasoning effort: %s\n' "$value" >&2; return 2; }
+    [[ -z $value ]] || valid_reasoning_effort "$value" || { printf 'invalid reasoning effort: %s\n' "$value" >&2; return 2; }
   done
   for value in "$executor_name" "$reviewer_name"; do
     valid_profile_name "$value" || { printf 'invalid profile name: %s\n' "$value" >&2; return 2; }

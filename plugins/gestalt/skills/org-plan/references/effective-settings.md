@@ -95,7 +95,7 @@ oversized/malformed evidence becomes null rather than a raw echo. Results fit
 Admission requires an allowed model and documented effort, available exact
 catalog ID/effort, matching child/epoch/policy/settings/catalog revision,
 observed actual model/effort matching the request, and an observation timestamp.
-Astra, aliases, unsupported effort and all mismatches fail before edits. Missing
+Unsupported effort and all mismatches fail before edits. Missing
 effort stays null even if medium was requested. Catalog changes require
 revalidation; an allowed fallback requires a new explicit selection/binding,
 never an implicit effective-model substitution.

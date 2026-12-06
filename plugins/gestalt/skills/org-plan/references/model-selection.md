@@ -1,6 +1,6 @@
 # L1 model selection rubric
 
-Use as advisory guidance while the supervisor selects each L1, before handoff. A selection is a hypothesis about
+Use as advisory guidance while the plan author selects each L1, before handoff. A selection is a hypothesis about
 the lightest adequate model, validated by accepted outcomes and tests; model
 names or lower response bytes alone do not establish savings. This rubric does
 not change an installed profile or prove effective launch settings.
@@ -18,31 +18,30 @@ more reasoning burden; test strength is scored as weakness.
 | correctnessRisk | Easily reversible, limited impact | Meaningful behavioral regression possible | Critical invariant or costly failure |
 | testWeakness | Direct, deterministic acceptance checks | Some integration/manual evidence needed | Weak oracle or substantial untested behavior |
 
-Start with `gpt-6-luna` for all-zero scores, including simple mechanical executor
-tasks. Start with `gpt-6-sol` for bounded work with a total at most five, unless
-scope or coupling is two. Use `gpt-6.1-sol` for the remaining multi-component or
-reasoning-heavy cases. A narrow high-risk task can still use Sol with medium;
-concurrency/protocol work does not automatically require high effort. Reduce
-ambiguity or improve tests when practical before paying for a larger model.
+Start from **sol / medium** for general coding and bounded integration work.
+Choose **luna** for mechanical edits with deterministic checks, **terra** when
+visual understanding or computer interaction dominates, and **astra** for
+coupled design decisions with serious consequences or weak verification.
+Record the concrete reason in each L1. The scores inform judgment.
 
 ## Validate the selection
 
-For every L1 retain: scores/explanations, exact model and effort, concrete
-rationale, ordered allowed fallback IDs (or explicitly none), and an observable
-escalation trigger. Medium and the tiers above are recommendations, not a closed
-model list or minimum model requirement. The supervisor has the final model and
-effort choice, including Terra/high or any other exact runtime-supported pair.
-Explicit user constraints remain binding. Configured executor defaults are the
-last fallback when the supervisor supplies no L1 choice; never use them to
-override an explicit choice.
+Store the class, effort, rationale, ordered allowed fallback classes (or
+`none`) and an observable escalation trigger. The supervisor dispatches the
+authored choice. Within user constraints it may revise the policy with a
+recorded reason when the evidence changes. At each launch or safe resume,
+resolve the class to the highest numeric release of that class in the owning
+runtime catalog. Validate effort on that release. A missing class or unsupported
+effort requires an explicit policy decision. For legacy exact IDs, preserve
+the exact selection.
 
 Validate availability and effort support against the actual runtime catalog's
 exact IDs and supported efforts. Configured mode does not require a server-issued
 catalog revision or a child receipt. For an existing selected v1 policy, call
 `gestalt_org_plan_health` once and use `executorLaunch`: `validated:true` with
 `code:CATALOG_MATCH` validates its requested model/effort against the owning
-runtime's `model/list` response before a child exists. Check its L1 and requested
-values against the current plan. Mobile revalidates at dispatch; this read is
+runtime's `model/list` response before a child exists. Check its L1 and requested class against the plan. Pass the returned
+`resolvedModel` as the actual model ID. Mobile revalidates at dispatch; this read is
 not enduring launch authority. Preserve Manual Off and all review/evidence gates.
 
 The separate `modelPolicy.catalogRevision` is child-only evidence; null before
@@ -77,10 +76,10 @@ rescored after investigation requires a new rationale and validation.
 
 ## Effort choices
 
-The supervisor may choose any reasoning effort supported for the selected model
+The author may choose any reasoning effort supported for the selected model
 by the runtime. Record the rationale and revalidate the pair when it changes.
 No separate exception packet or repeated human approval is required just to
 select high or another supported effort. Existing detailed necessity packets
 remain optional; if supplied, retain their complete fields under the schema.
 Rubric scores, retry counts and setup defaults never make the choice for the
-supervisor. Preserve one writer, explicit user limits and all verification gates.
+author. Preserve one writer, explicit user limits and all verification gates.

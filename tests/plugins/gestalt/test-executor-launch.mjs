@@ -27,16 +27,17 @@ function readProfile(role) {
 }
 try {
   let profile;
-  check("generated TOML defaults medium and preserves permissions", () => {
+  check("generated executor profile leaves its model and effort to the L1", () => {
     const result = setup("prepare-supervision");
     assert.equal(result.status, 0, result.stderr);
     profile = readProfile("executor");
     const reviewer = readProfile("reviewer");
     for (const value of [profile, reviewer]) {
-      assert.equal(value.model, "gpt-6.1-sol");
-      assert.equal(value.model_reasoning_effort, "medium");
+      assert.equal(value.model, undefined);
       assert.equal(value.approval_policy, undefined);
     }
+    assert.equal(profile.model_reasoning_effort, undefined);
+    assert.equal(reviewer.model_reasoning_effort, "medium");
     assert.equal(profile.sandbox_mode, undefined);
     assert.equal(reviewer.sandbox_mode, "read-only");
     assert.equal(statSync(join(profiles, "org-plan-executor.toml")).mode & 0o777, 0o600);
@@ -53,6 +54,17 @@ try {
     assert.equal(result.requiresEffectiveSettingsCheck, false);
     assert.equal(recipe({ assurance: "runtime-attested" }).requiresEffectiveSettingsCheck, true);
     assert.equal(recipe({ assurance: "invented" }).code, "EXECUTOR_ASSURANCE_INVALID");
+  });
+  check("authored classes launch the latest numeric release with the chosen effort", () => {
+    const policy = { version: 1, model: "terra", reasoningEffort: "high" };
+    const catalog = { source: "runtime", revision: "fixture", models:
+      ["gpt-8.2-terra", "gpt-8.10-terra", "gpt-9-astra", "gpt-8-terra"].map(id =>
+        ({ id, reasoningEfforts: ["high"] })) };
+    assert.equal(recipe({ policy, catalog }).spawnArguments.model, "gpt-8.10-terra");
+    assert.equal(recipe({ policy }).code, "CATALOG_UNKNOWN");
+    assert.equal(recipe({ policy: { ...policy, model: "luna" }, catalog }).code, "MODEL_UNAVAILABLE");
+    catalog.models[1].reasoningEfforts = ["low"];
+    assert.equal(recipe({ policy, catalog }).code, "EFFORT_UNSUPPORTED");
   });
   check("all model tiers explicitly preserve medium", () => {
     for (const model of ["gpt-6-luna", "gpt-6-sol", "gpt-6.1-sol"]) {

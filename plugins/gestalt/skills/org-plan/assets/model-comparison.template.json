@@ -30,9 +30,9 @@
     }
   ],
   "configurations": [
-    { "id": "luna-medium", "model": "gpt-6-luna", "reasoningEffort": "medium", "necessity": null },
-    { "id": "sol-medium", "model": "gpt-6-sol", "reasoningEffort": "medium", "necessity": null },
-    { "id": "sol61-medium", "model": "gpt-6.1-sol", "reasoningEffort": "medium", "necessity": null }
+    { "id": "luna-medium", "model": "luna", "reasoningEffort": "medium", "necessity": null },
+    { "id": "sol-medium", "model": "sol", "reasoningEffort": "medium", "necessity": null },
+    { "id": "astra-medium", "model": "astra", "reasoningEffort": "medium", "necessity": null }
   ],
   "trials": []
 }

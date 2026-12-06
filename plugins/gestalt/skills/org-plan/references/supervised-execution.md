@@ -17,7 +17,7 @@ Use these terms consistently:
 - **boundary final:** the user response immediately following a checkpoint.
 
 ```text
-root (depth 0, org-plan-reviewer, gpt-6.1-sol/medium, read-only)
+root (depth 0, org-plan-reviewer, read-only)
 └── executor (depth 1, only code writer)
 ```
 
@@ -26,9 +26,8 @@ root (depth 0, org-plan-reviewer, gpt-6.1-sol/medium, read-only)
 - Executors report only to the root.
 - After executors terminate, one fresh terminal reviewer audits the whole branch;
   it writes only P0/P1 fixes under the terminal procedure below.
-- Profiles default to `gpt-6.1-sol` / `medium`; existing roots keep their settings.
-  These are fallback settings. The root may choose another runtime-supported
-  model/effort for any L1 without requesting permission solely for that choice.
+- Use the plan author's L1 class and effort. Resolve the latest release of the
+  class from the owning runtime at dispatch. Preserve legacy exact-ID policies.
   Prefer `agent_type=default`, `fork_turns=none` and explicit settings plus the
   executor duties; a fixed named role cannot override the supervisor's choice.
   Before v1 dispatch, read the [policy handoff contract](model-policy-workflow.md).
@@ -300,7 +299,7 @@ After every L1 is DONE and REVIEWED, terminate the last executor and confirm
 no writer remains. Before acceptance:
 
 1. Spawn a fresh depth-one subagent with `fork_turns=none`, `agent_type=default`,
-   `task_name=final_review`, explicit `model=gpt-6.1-sol`, `reasoning_effort=medium`.
+   `task_name=final_review`, the latest catalog release of `sol`, `reasoning_effort=medium`.
    Verify catalog and explicit launch settings under the plan's assurance mode;
    strict requires effective evidence, while configured retains unknown fields.
    Never inherit Astra or select the pinned

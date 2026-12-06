@@ -75,7 +75,7 @@ progress; do not reset completed work or manufacture lifecycle transitions.
 
 Use the bundled [plan template](plan-template.org) as the structural starting
 point. Replace all example content with evidence from the actual task. Include
-nonempty TITLE, SUBTITLE, DATE and KEYWORDS metadata. State overall scope,
+nonempty TITLE, SUBTITLE, DATE and KEYWORDS metadata and `#+MODEL_POLICY_VERSION: 1` for new plans. State overall scope,
 assumptions, exclusions, and unresolved prerequisites before the first heading.
 
 - L1 headings use `* TODO [#A|#B|#C] Title`; L2 headings use `** TODO [#A|#B|#C] Title`.
@@ -84,12 +84,18 @@ assumptions, exclusions, and unresolved prerequisites before the first heading.
   `:END:`. Give every heading a globally unique kebab-case `:ID:`.
 - Each L1 has exactly one nonempty `:SKILLS:` and `:REVIEW_STATUS: UNREVIEWED`.
   L2 drawers contain only `:ID:`; skills and review status belong to L1.
+- Choose a model class and reasoning effort for each L1 while drafting. Use
+  `luna` for mechanical, well-tested work, `terra` for visual or computer-use
+  work, `sol` for general implementation, and `astra` for ambiguous high-risk
+  decisions. Record `:MODEL:`, `:REASONING_EFFORT:`, `:MODEL_RATIONALE:`,
+  `:MODEL_FALLBACKS:` (ordered classes or `none`), and a concrete
+  `:MODEL_ESCALATION_TRIGGER:`. The runtime resolves the newest available
+  release in the selected class. Start with medium effort. Record the reason when choosing another effort.
 - Each L1 body has nonempty `- Effort ::`, `- Goal ::`, and `- Notes ::` fields.
 - Each L2 body has nonempty `- Why ::`, `- Change ::`, `- Tests ::`, and
   `- Done when ::` fields. Use continuation lines for detailed instructions.
 - New plans start entirely TODO and UNREVIEWED. Do not add measurements,
-  suspension state, model-policy properties, or runtime assurance claims.
-  Model selection is an execution-time concern for this standalone edition.
+  suspension state, or runtime assurance claims.
 
 If no suitable task skill is available, do not invent one or install a
 dependency automatically. Use `$required-task-skill` as an explicitly unresolved
@@ -114,6 +120,7 @@ No command execution is necessary for these checks.
 3. Collect all IDs and check uniqueness across the whole document, including
    both levels. Each drawer must open and close once with no nested drawer,
    and each required property must occur exactly once with a nonempty value.
+   Check every new L1 has its model class, effort, rationale, fallbacks and trigger.
    New L1s must be UNREVIEWED; L2s must not declare skills or review status.
 4. Check every required L1/L2 body field individually. A label followed only by
    whitespace, a placeholder, or "TBD" is not a completed field. In revisions,

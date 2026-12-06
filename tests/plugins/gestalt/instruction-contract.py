@@ -95,7 +95,7 @@ def check_profiles(directory):
         assert text.count("gestalt_org_plan_attention") == 1
         if role == "reviewer":
             assert profile["sandbox_mode"] == "read-only"
-            assert "model=gpt-6.1-sol, reasoning_effort=medium; never inherit Astra" in text
+            assert "latest available sol model, reasoning_effort=medium; never inherit Astra" in text
             for rule in ("Your roster name is l0", "durable Mobile replacement authorization",
                          "before milestone or roster recovery", "preserves explicit manual Off",
                          "failed/result-less calls require same-turn supervision",

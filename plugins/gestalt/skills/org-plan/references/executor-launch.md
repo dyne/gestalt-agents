@@ -2,9 +2,9 @@
 
 Use before launching a versioned L1. Executor duties belong to its assignment
 and canonical supervision reference; a fixed model pin is a separate runtime
-setting. Recommended source setup defaults are `gpt-6.1-sol` / `medium` for
-both roles. Existing installed profiles and running sessions keep their settings.
-The supervisor's explicit L1 model/effort takes precedence over those defaults.
+setting. Pass the author's class policy and current normalized runtime catalog
+to the launch helper. It resolves the latest release and emits the exact ID.
+Previously authored exact-ID policies keep their explicit pin.
 
 ## Supported default-agent recipe
 
@@ -17,7 +17,7 @@ and the complete standalone assignment. Supply the executor bootstrap duties
 as ordinary assignment text; selecting `default` alone does not confer them.
 
 The pure `../scripts/org-plan-executor-launch.mjs` recipe takes the parsed policy,
-one-based position, host tool-schema revision, permission context, executor
+current runtime catalog, one-based position, host tool-schema revision, permission context, executor
 bootstrap and complete assignment. Pass `assurance: plan.modelPolicyAssurance`
 from the validated parser result explicitly; absent v1 metadata resolves to
 `configured`. Never rely on the helper default when the plan declares
@@ -29,7 +29,7 @@ edits. It emits this **request**, never a launch:
   "agent_type": "default",
   "task_name": "l1",
   "fork_turns": "none",
-  "model": "gpt-6-luna",
+  "model": "<resolved runtime ID>",
   "reasoning_effort": "medium",
   "message": "Executor bootstrap duties, then complete standalone L1 assignment"
 }
@@ -82,9 +82,9 @@ profile, request, root model or successful fixture.
 `prepare-executor --model MODEL --reasoning-effort EFFORT` and
 `prepare-supervision --executor-model MODEL --reviewer-model MODEL
 --executor-reasoning-effort EFFORT --reviewer-reasoning-effort EFFORT` pin explicit
-choices during authorized setup only; both effort defaults are medium. High or
+choices during authorized setup only; executor profiles omit both pins unless explicitly supplied. High or
 xhigh flags configure a pin, not a task-specific necessity rationale or launch
-authorization. Versioned L1 validation requires the supervisor's exact choice,
+authorization. Versioned L1 validation requires the author’s choice,
 rationale and runtime catalog support; higher effort is not a separate approval
 gate. Configured mode applies the current choice at the next safe executor turn
 and keeps requested and observed settings separate; strict mode additionally

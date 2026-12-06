@@ -23,14 +23,14 @@ authorizes an Org transition, review, or completion.
 
 ## Document metadata
 
-For ordinary planning and supervision, use the supported unversioned format.
-Include:
+Include these metadata fields in each new plan.
 
 ```org
 #+TITLE:
 #+SUBTITLE:
 #+DATE:
 #+KEYWORDS:
+#+MODEL_POLICY_VERSION: 1
 ```
 
 Use execution-order headings. L1 headings use `*`; L2 headings use `**`. Every
@@ -46,6 +46,11 @@ Every L1 property drawer contains exactly:
 :ID: unique-l1-id
 :SKILLS: $namespace:skill $other-skill
 :REVIEW_STATUS: UNREVIEWED
+:MODEL: sol
+:REASONING_EFFORT: medium
+:MODEL_RATIONALE: One component with deterministic integration checks.
+:MODEL_FALLBACKS: none
+:MODEL_ESCALATION_TRIGGER: Tests reveal a second component owns the same state.
 ```
 
 The skills list is non-empty, whitespace-separated, exact, and task-specific.
@@ -79,9 +84,9 @@ Partition L1s into cohesive reviewable use cases sized for one fresh executor.
 Include starting context, dependencies on prior L1s, expected prior outputs,
 allowed scope, invariants, required tests, and acceptance criteria.
 
-Ordinary plans use the installed supervised roles and their launch
-contract. Omit model-policy metadata and properties; do not claim runtime
-attestation for this mode. All milestone, review and verification gates remain.
+Choose the class and effort for each L1 individually. During authoring, run
+`org-plan validate PLAN --authored` to check the class selections. Existing
+unversioned plans and exact-ID plans remain readable for supervision.
 
 ## Model choices and assurance
 
