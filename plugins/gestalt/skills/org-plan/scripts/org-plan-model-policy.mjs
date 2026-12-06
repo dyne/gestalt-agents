@@ -1,12 +1,23 @@
 // Pure selection contract. Catalog acquisition and effective launch verification
 // belong to runtime adapters; importing this module never probes or mutates them.
 export const MODEL_POLICY_VERSION = 1;
-export const MODEL_IDS = Object.freeze([
-  "gpt-6-luna",
-  "gpt-6-sol",
-  "gpt-6.1-sol",
-]);
-// Advisory rubric tiers, not an allowlist. The owning runtime catalog decides support.
+export const modelClasses = ["luna", "terra", "sol", "astra"];
+const releases = new Intl.Collator("en", { numeric: true });
+
+export function resolvePolicyModel(selector, models) {
+  if (!modelClasses.includes(selector)) return models.find(entry => entry.id === selector);
+  let latest;
+  let latestVersion = "";
+  for (const entry of models) {
+    const match = /^gpt-(\d+(?:\.\d+)*)-(luna|terra|sol|astra)$/.exec(entry.id);
+    if (match?.[2] === selector && releases.compare(match[1], latestVersion) > 0) {
+      latest = entry;
+      latestVersion = match[1];
+    }
+  }
+  return latest;
+}
+
 export const validModelId = (value) => typeof value === "string" && value !== "none" && /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,63}$/.test(value);
 export const validReasoningEffort = (value) => typeof value === "string" && /^[a-z][a-z0-9_-]{0,23}$/.test(value);
 const axes = [
@@ -41,9 +52,9 @@ export function recommendedModel(scores) {
     throw new TypeError("MODEL_SCORES_INVALID");
   }
   const total = axes.reduce((sum, axis) => sum + scores[axis], 0);
-  if (total === 0) return MODEL_IDS[0];
-  return total <= 5 && scores.scope < 2 && scores.coupling < 2
-    ? MODEL_IDS[1] : MODEL_IDS[2];
+  if (total === 0) return "luna";
+  if (scores.ambiguity === 2 && (scores.correctnessRisk === 2 || scores.testWeakness === 2)) return "astra";
+  return "sol";
 }
 
 export function validateModelSelection(selection, catalog, { allowedModels } = {}) {
@@ -71,12 +82,12 @@ export function validateModelSelection(selection, catalog, { allowedModels } = {
     return fail("MODEL_CATALOG_UNKNOWN");
   }
   const available = [selection.model, ...selection.fallbacks]
-    .find((id) => catalog.models.some((entry) => entry.id === id));
+    .find((id) => resolvePolicyModel(id, catalog.models));
   if (!available) return fail("MODEL_UNAVAILABLE");
-  const entry = catalog.models.find((candidate) => candidate.id === available);
+  const entry = resolvePolicyModel(available, catalog.models);
   if (!entry.reasoningEfforts.includes(effort)) return fail("MODEL_EFFORT_UNSUPPORTED");
   return {
-    ok: true, policyVersion: MODEL_POLICY_VERSION, model: available, effort,
+    ok: true, policyVersion: MODEL_POLICY_VERSION, model: available, resolvedModel: entry.id, effort,
     recommended, catalogRevision: catalog.revision,
     fallbackReason: available === selection.model ? null : "preferred-unavailable",
   };

@@ -5,17 +5,17 @@ description: Create or execute durable Org plans when explicitly requested or wh
 
 # Org Plan
 
-Prefer the simplest viable design. Make every milestone precise enough for a
-fresh lesser-reasoning executor to complete from the plan and repository alone.
+Write each L1 for a fresh executor. At authoring time choose its model class
+(`luna`, `terra`, `sol`, or `astra`), reasoning effort and rationale using the
+[selection rubric](references/model-selection.md). Start from `sol` / `medium`
+for general implementation. Record the choice in the L1 property drawer.
 
-The root supervisor has the final model and reasoning-effort choice for each L1,
-within the user's constraints and actual runtime support. Explicit L1 choices
-override configured executor defaults. Use the supported `default` agent route
-with explicit settings and executor duties when a named role has conflicting
-pins; the configured role is a last fallback, never a model-selection mandate.
-Record and validate changed choices before the next safe executor turn. This
-does not authorize scope changes, additional writers, permission escalation or
-resuming a stopped plan.
+At launch the root resolves the authored class to the latest available release
+in the owning runtime catalog and validates its effort. Use explicit settings
+and executor duties on the supported `default` agent route. Reassess the choice
+when its recorded trigger occurs, within the user's constraints. Record any
+change before the next safe executor turn. Preserve existing plan scope and
+one-writer ownership.
 
 ## Route planning work
 
@@ -169,8 +169,8 @@ time, checkpoints, and executor idleness are not attention conditions.
 5. Order L1s and L2s by dependency. Give each L1 its relevant starting context,
    prior outputs, invariants, tests, and acceptance criteria.
 6. Resolve ambiguity. Validate [model handoffs](references/model-policy-workflow.md)
-   for opt-in strict policies.
-7. Validate with the helper. Create the topic branch and run the repository's
+   for every L1.
+7. Run `org-plan validate PLAN --authored` before handoff. Create the topic branch and run the repository's
    required baseline checks before implementation handoff.
 ## Manual execution loop
 

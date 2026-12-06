@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { modelClasses } from "./org-plan-model-policy.mjs";
 import {
   describe,
   measure,
@@ -31,7 +32,7 @@ const COMMANDS = [
   "prepare-supervision",
 ];
 const HELP = {
-  validate: "usage: org-plan validate PLAN",
+  validate: "usage: org-plan validate PLAN [--authored]",
   next: "usage: org-plan next PLAN {l1|l2|review}",
   summary: "usage: org-plan summary PLAN",
   status: "usage: org-plan status PLAN",
@@ -139,8 +140,14 @@ function publishSignal(command, args) {
 
 function run(command, args) {
   if (command === "validate") {
-    if (args.length !== 1) usage();
-    readPlan(args[0]);
+    const authored = args[1] === "--authored";
+    if (args.length !== (authored ? 2 : 1)) usage();
+    const plan = readPlan(args[0]);
+    if (authored && (plan.modelPolicyVersion !== 1 || plan.items.some(item =>
+      item.level === 1 && (!modelClasses.includes(item.modelPolicy?.model) ||
+        item.modelPolicy.allowedFallbacks.some(model => !modelClasses.includes(model)))))) {
+      throw new Error("New plans require an author-selected model class and policy on every L1");
+    }
   } else if (command === "next") {
     if (args.length !== 2) usage();
     const item = next(readPlan(args[0]), args[1]);

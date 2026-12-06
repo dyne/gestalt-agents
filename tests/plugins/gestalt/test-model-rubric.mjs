@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  MODEL_IDS, recommendedModel, validateModelSelection,
+  modelClasses, recommendedModel, validateModelSelection,
 } from "../../../plugins/gestalt/skills/org-plan/scripts/org-plan-model-policy.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/model-rubric.json", import.meta.url), "utf8"));
@@ -33,17 +33,17 @@ const rejects = (patch, code, catalog = fixture.catalog, constraints) =>
 for (const item of fixture.cases) {
   check(`${item.id} selects expected tier and medium`, () => {
     const scores = Object.fromEntries(axes.map((axis, index) => [axis, item.scores[index]]));
-    assert.equal(recommendedModel(scores), item.model);
-    const result = evaluate({ scores, model: item.model });
+    assert.equal(recommendedModel(scores), item.modelClass);
+    const result = evaluate({ scores, model: item.modelClass });
     assert.equal(result.ok, true);
-    assert.equal(result.model, item.model);
+    assert.equal(result.model, item.modelClass);
     assert.equal(result.effort, "medium");
     assert.equal(result.catalogRevision, fixture.catalog.revision);
     assert.equal(result.fallbackReason, null);
   });
 }
 check("explicit medium on every tier", () => {
-  for (const model of MODEL_IDS) assert.equal(evaluate({ model, effort: "medium" }).effort, "medium");
+  for (const model of modelClasses) assert.equal(evaluate({ model, effort: "medium" }).effort, "medium");
 });
 const necessity = {
   kind: "unresolved-correctness",

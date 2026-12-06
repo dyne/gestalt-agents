@@ -136,7 +136,7 @@ assert {path.name for path in (artifacts / "standalone/skills").iterdir()} == {"
 # syntactically valid but explicitly do not establish execution readiness.
 subprocess.run([
     "bash", str(root / "plugins/gestalt/skills/org-plan/scripts/org-plan"),
-    "validate", str(artifacts / "standalone/skills/org-plan/plan-template.org"),
+    "validate", str(artifacts / "standalone/skills/org-plan/plan-template.org"), "--authored",
 ], check=True, capture_output=True)
 
 bundle_entries = regular_entries(artifacts / f"gestalt-agents-{tag}.zip")

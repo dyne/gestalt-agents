@@ -4,7 +4,7 @@ Plans with explicit L1 model choices declare `#+MODEL_POLICY_VERSION: 1` once in
 metadata before the first heading. Unknown versions, duplicate declarations,
 misplaced declarations and policy fields without a version fail validation.
 Legacy plans without the declaration or policy properties retain their existing
-behavior and bytes; this is also the supported default for new ordinary plans.
+behavior and bytes. Authors use version 1 for every new plan.
 Helpers do not infer settings from Effort prose, migrate
 them, or insert defaults during reads or transitions.
 
@@ -22,10 +22,10 @@ Every v1 L1 drawer requires these properties exactly once:
 
 | Property | Contract |
 | --- | --- |
-| `MODEL` | Supervisor-selected exact runtime model ID; bounded to 64 identifier characters, including provider namespaces |
-| `REASONING_EFFORT` | Supervisor-selected effort supported by that model's runtime catalog; bounded to 24 lowercase identifier characters |
-| `MODEL_RATIONALE` | Concrete supervisor selection rationale; rubric scores are advisory |
-| `MODEL_FALLBACKS` | `none`, or ordered distinct policy IDs separated by single spaces; exclude selected model |
+| `MODEL` | Author-selected class: `luna`, `terra`, `sol` or `astra`. Previously authored exact IDs keep their original meaning. |
+| `REASONING_EFFORT` | Author-selected effort supported by that model's runtime catalog; bounded to 24 lowercase identifier characters |
+| `MODEL_RATIONALE` | Concrete author selection rationale; rubric scores are advisory |
+| `MODEL_FALLBACKS` | `none`, or ordered distinct model classes separated by single spaces; exclude selected model |
 | `MODEL_ESCALATION_TRIGGER` | Observable evidence prompting reassessment; never automatic upgrade authority |
 
 Each policy property value must contain 1–1024 UTF-8 bytes. L2 overrides are

@@ -24,12 +24,10 @@ metadata, but has no runtime-issued settings revision/receipt contract.
 `runtimeEnforcement` remains false. Repeated attention resolution or authorization
 cannot supply a missing capability. Preserve manual Off.
 
-The supervisor makes the final model/effort choice for each L1. The
-[rubric](model-selection.md) is advisory; the [schema](model-policy-schema.md)
-records the exact choice and rationale. Runtime-supported choices such as
-`gpt-6.1-terra` / `high` are valid even when setup defaults are Sol/medium.
-There is no repository-maintained model allowlist or mandatory effort ceiling.
-Validate exact IDs and effort support against the authoritative runtime catalog.
+The plan author chooses the class and effort for each L1 using the
+[rubric](model-selection.md) and records them using the [schema](model-policy-schema.md).
+At dispatch the supervisor validates the latest release of the chosen class
+against the owning runtime catalog. Respect existing exact-ID plans.
 For existing-policy execution, use the pre-child `executorLaunch` health result
 as described in the rubric. Missing child `modelPolicy.catalogRevision` does not
 block configured selection, and a server-issued catalog revision is not required.
@@ -105,7 +103,7 @@ evidence. Unsupported necessity or observed mismatches require correction.
 Unknown settings do not imply attestation or prevent configured-mode review.
 
 After all L1s are REVIEWED and no writer remains, launch `final_review` with
-`agent_type=default`, `fork_turns=none`, explicit `model=gpt-6.1-sol` and
+`agent_type=default`, `fork_turns=none`, the latest catalog release of `sol` and
 `reasoning_effort=medium`. Never inherit Astra, even from an Astra supervisor.
 Validate availability/effort and the reviewer's explicit launch recipe before
 review. Apply the plan's assurance: strict requires effective evidence; configured
