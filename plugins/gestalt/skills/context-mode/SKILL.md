@@ -50,7 +50,13 @@ With `GESTALT_SESSION_TMP_CONTEXT` present this creates
 `<workspace>/tmp/sessions/<ownerId>/task-*`; invalid context must fail visibly.
 Without context, pass the selected absolute workspace to get `<workspace>/tmp/task-*`.
 Put temporary clones, linked worktrees, patches, scripts, build output and logs
-there. Put requested source changes and deliverables in their intended repositories.
+there. Write requested source, proofs of concept and deliverables directly in
+the durable workspace or repository. Reserve OS temporary storage for data
+that can disappear during or immediately after a run. A workspace symlink into
+scratch or /tmp loses its contents when the target disappears. Copy the actual
+files into the durable destination, check nested links, and verify there.
+If the destination cannot hold the result, report the blocker and preserve
+existing copies until a durable location is available.
 Child agents and subprocesses inherit `GESTALT_SESSION_TMP_CONTEXT`, `TMPDIR`, `TMP`
 and `TEMP`. Use validated TMPDIR for tools requiring short runtime/socket paths.
 Retain the owning directory until Forget; stop/reopen keeps it. Source, Git
@@ -66,7 +72,9 @@ Review the remaining directory before task or Org Plan
 completion, including after a failed attempt. Remove each clean linked worktree
 after verifying its commits are delivered, using `git worktree remove` from
 its owning repository before removing the task directory. Preserve dirty,
-untracked, unpushed or otherwise undelivered work and report its path and size.
+untracked, unpushed or otherwise undelivered work in a durable handoff and
+report its path and size. Confirm required results are readable independently
+of scratch before disposing of any task tree.
 For disposable local clones use `git clone --no-local` to avoid shared hard links.
 
 ## Tool selection

@@ -1,7 +1,7 @@
 ---
 name: coding
 metadata:
-  adaptation_version: "1.0.3"
+  adaptation_version: "1.0.4"
 description: Write, review, or refactor application code and architecture. Use for features, APIs, DDD, bounded contexts, aggregates, Clean/Hexagonal Architecture, vertical slices, ports/adapters, repositories, CQRS, events, and monolith decomposition. Follow existing conventions; apply deeper patterns only when needed. Shell-only work belongs to scripting.
 ---
 
@@ -15,10 +15,16 @@ none is a prerequisite for every feature. No other architecture skill is needed.
 
 ## Workflow
 
-Apply changes in the intended repositories. For temporary files and parallel
+Create requested projects and proofs of concept in their durable workspace
+destination from the first source file. If that location is full or unwritable,
+report the storage problem before writing the only copy elsewhere. For temporary files and parallel
 checkouts, allocate a directory under the selected workspace’s `tmp/` with
 `context-mode task-dir` (supply the absolute workspace in standalone sessions).
 Share it with collaborators; use distinct child paths for concurrent work.
+Before handoff, open and test the delivered project from its final path. Check
+that source, tests, examples and archives remain usable with scratch absent,
+including the targets of symlinks inside delivered directories. Materialize
+temporary targets as regular workspace files before claiming delivery.
 After delivery, verify the checkout is clean and its commits are retained before
 removing it. Use `git worktree remove` for linked worktrees.
 
