@@ -470,8 +470,7 @@ test("actual Codex SessionStart and child reminder deliver conditional scratch b
   expect(SESSION_SCRATCH_GUIDANCE).toContain("until Forget");
   expect(SESSION_SCRATCH_GUIDANCE).toContain("after last use");
   expect(SESSION_SCRATCH_GUIDANCE).toContain("preserve undelivered work");
-  expect(SESSION_SCRATCH_GUIDANCE).toContain("deliverables and PoCs in the durable workspace");
-  expect(SESSION_SCRATCH_GUIDANCE).toContain("symlink targets survive removal of scratch and /tmp");
+  expect(SESSION_SCRATCH_GUIDANCE).toContain("Verify deliverables, PoCs and symlink targets stay in the durable workspace");
 });
 
 async function startServer(context: SessionScratchContext) {

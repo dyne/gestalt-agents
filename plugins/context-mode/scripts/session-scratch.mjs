@@ -7,7 +7,7 @@ import { dirname, isAbsolute, join, parse, resolve, sep } from "node:path";
 export const SESSION_TMP_CONTEXT = "GESTALT_SESSION_TMP_CONTEXT";
 // Canonical generated SessionStart/subagent reminder; keep this conditional
 // so standalone/operator temporary roots retain their documented behavior.
-export const SESSION_SCRATCH_GUIDANCE = "Write deliverables and PoCs in the durable workspace. Verify their files and symlink targets survive removal of scratch and /tmp. Use `context-mode task-dir` under workspace tmp/ for temporary checkouts (standalone: pass absolute workspace). Inherit TMPDIR/TMP/TEMP for disposable runtime data. Remove spent task files after last use, preserve undelivered work durably, and retain the owner until Forget.";
+export const SESSION_SCRATCH_GUIDANCE = "Verify deliverables, PoCs and symlink targets stay in the durable workspace. For temporary checkouts in workspace tmp/ use `context-mode task-dir` (standalone: pass absolute workspace). Inherit TMPDIR/TMP/TEMP. Remove spent files after last use, preserve undelivered work and keep the owner until Forget.";
 const validId = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}$/.test(value);
 const uuid = value => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value);
 const timestamp = value => typeof value === "string" && Number.isFinite(Date.parse(value));
