@@ -19,6 +19,8 @@ and contents while excluding generated dependencies and build artifacts.
   workspace session storage. Adds `context-mode task-dir` for isolated task
   files and checkouts. Codex session and child reminders direct agents to remove
   spent task files after last use and preserve undelivered work and session owners.
+  Reminders require durable workspace copies of deliverables and verification
+  that their symlink targets survive removal of scratch and OS temp.
   Adds a read-only Unix `task-usage` command to rank workspace scratch directories
   and the calling session's bound runtime by allocated KiB.
   Subprocess temporary variables and readiness sentinels retain their runtime binding.

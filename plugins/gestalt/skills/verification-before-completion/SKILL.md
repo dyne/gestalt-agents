@@ -20,6 +20,7 @@ For every result claim:
 | Touched behavior passes | current result with intended tests executed | an older run or only skipped tests |
 | Full suite passes | current full-suite result | focused tests only |
 | Build succeeds | current build result | lint output |
+| Project or artifact delivered | open or test it at its durable workspace path, verify required files and symlink targets survive scratch removal | passing tests in a temporary build tree or a workspace link into /tmp |
 | Bug is fixed | current reproduction or regression test | code changed only |
 | Historical incident cause is proven | incident-window evidence tying the mechanism to the failure | similar error text or a source reproduction alone |
 | Running installation includes the fix | verified installed revision or deployment evidence | passing source tests |
