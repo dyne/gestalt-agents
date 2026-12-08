@@ -84,6 +84,10 @@ use scoped `rg` and verify findings in current source. If `rg` is unavailable,
 use another native text search. Preserve repository/path identities, including
 shared aliases and dirty or untracked source. Confirm the requested scope and
 current files before an absence claim. Continue the task using verified findings.
+For recursive source searches and directory indexing, use the shared directory
+suffixes from `gestalt source-excludes` when available. Reuse them for the same
+manager version. Prune matching directories before descent and honor project
+ignore files. On older managers, retain the tool's normal exclusions.
 Keep precise
 known-file lookups, governing reads, current-file verification, Git and writes
 native. Use ready Serena for local symbol relationships and structured edits.
