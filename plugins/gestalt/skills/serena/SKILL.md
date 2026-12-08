@@ -15,6 +15,14 @@ connection, always managed with `--context codex --mode editing`.
 - Read Serena's initial instructions when exposed. Identify the requested
   operation and reuse its identity-bound readiness below. A connection proves
   neither extraction nor references; an overview proves local extraction only.
+- For additional checkouts, unpacked dependencies, or test source trees
+  under the workspace, inspect the live schema
+  for `find_symbol`, `get_symbols_overview`, or `find_referencing_symbols`.
+  When it advertises `checkout_path`, pass the workspace-relative source
+  root on each call. Give `relative_path` and interpret returned paths relative
+  to that tree. For temporary inputs, use the current session's task directory.
+  Confirm a representative symbol against the selected source. If the parameter
+  is absent, use scoped `rg` and file reads in that tree.
 - If the file and symbol are known, start with `find_symbol` scoped to that
   file. A usable result verifies local extraction and answers the question in
   the same call. Use a bounded overview when you need the file's symbol layout.

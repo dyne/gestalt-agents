@@ -36,10 +36,19 @@ relying on references or definitions across files. Do not use direct app-server
 metadata required by the sandbox proxy. Missing or incompatible policy metadata
 fails closed. Keep the runtime's prompt approvals and native permission profile.
 
+Gestalt consumes `checkout_path` on supported read-only queries and starts
+Serena with the selected source directory as its project root. Ignore matching starts
+there, so the parent scratch directory's `*` rule stays in place and the
+tree's own ignore rules apply. Managed discovery also prunes the directory
+suffixes published by `gestalt source-excludes`. Omit the parameter for
+ordinary workspace queries.
+
 The immutable executable descriptor is `$GESTALT_HOME/serena/active.json`.
 Mutable configuration, project metadata, language-server caches, HOME/XDG data,
 uv cache and temporary files belong under the canonical workspace's
-`.gestalt/serena/`. A C++ compilation database remains project input, while the
+`.gestalt/serena/` for ordinary workspace queries. Scoped symbol queries keep
+tree-specific state in the session owner's `.gestalt/` directory.
+A C++ compilation database remains project input, while the
 managed clangd setting `compile_commands_dir` specifies where Serena writes a
 transformed copy when needed; it does not generate build commands or select an
 arbitrary existing build database. Do not create `~/.serena` or a project
