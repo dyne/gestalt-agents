@@ -575,7 +575,8 @@ describe("routePreToolUse", () => {
       expect(prompt).toContain("ctx_batch_execute");
       expect(prompt).toContain("AGENTS.md");
       expect(prompt).not.toContain("<context_window_protection>");
-      expect(Buffer.byteLength(prompt, "utf8")).toBeLessThan(512);
+      expect(prompt).toContain("curl -fsSL -o or wget -q -O");
+      expect(Buffer.byteLength(prompt, "utf8")).toBeLessThan(768);
     });
 
     it("ROUTING_BLOCK constant includes ctx_commands for main session", () => {

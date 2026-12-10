@@ -8,9 +8,15 @@ Analyze/count/filter/compare/search/parse/transform data: **write code** via `ct
 
 ## BLOCKED — do NOT use
 
-### curl / wget — FORBIDDEN
-Do NOT use `curl`/`wget` in shell. Dumps raw HTTP into context.
-Use: `ctx_fetch_and_index(url, source)` or `ctx_execute(language: "javascript", code: "const r = await fetch(...)")`
+### HTTP downloads
+Save a requested file in the native shell with an explicit destination. For
+example, use `curl -fsSL -o "$destination" "$url"` or
+`wget -q -O "$destination" "$url"`. Keep the body off stdout and use the
+session's configured network settings.
+
+Use `ctx_fetch_and_index(url, source)` for document research and later
+queries. For one-off analysis, use `ctx_execute` and return only the finding.
+The hook redirects raw stdout and noisy transfers when context-mode is ready.
 
 ### Inline HTTP — FORBIDDEN
 No `node -e "fetch(..."`, `python -c "requests.get(..."`. Bypasses sandbox.
@@ -23,7 +29,8 @@ Use: `ctx_fetch_and_index(url, source)` then `ctx_search(queries)`
 ## REDIRECTED — use sandbox
 
 ### Shell (>20 lines output)
-Shell ONLY for: `git`, `mkdir`, `rm`, `mv`, `cd`, `ls`, `npm install`, `pip install`.
+Use the native shell for repository commands, filesystem operations, installs,
+silent file downloads and bounded checks.
 Otherwise: `ctx_batch_execute(commands, queries)` or `ctx_execute(language: "javascript", code: "...")`. Use `language: "shell"` only when code matches the host shell.
 
 ### File reading (for analysis)

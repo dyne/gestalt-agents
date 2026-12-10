@@ -463,6 +463,7 @@ describe("CodexAdapter", () => {
         "PreToolUse",
         "SessionStart",
         "Stop",
+        "SubagentStart",
         "UserPromptSubmit",
       ]);
     });
@@ -1233,7 +1234,8 @@ describe("Codex sessionstart hook script", () => {
       expect(context).toContain("ctx_batch_execute");
       expect(context).toContain("AGENTS.md");
       expect(context).not.toContain("<context_window_protection>");
-      expect(Buffer.byteLength(context, "utf8")).toBeLessThanOrEqual(512);
+      expect(context).toContain("curl -fsSL -o or wget -q -O");
+      expect(Buffer.byteLength(context, "utf8")).toBeLessThanOrEqual(640);
     } finally {
       try { rmSync(codexHome, { recursive: true, force: true }); } catch { /* best effort */ }
     }

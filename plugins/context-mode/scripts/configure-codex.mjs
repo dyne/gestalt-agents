@@ -15,6 +15,7 @@ const MANAGED_HOOK_EVENTS = [
   ["PreToolUse", "pretooluse", "local_shell|shell|shell_command|exec_command|Bash|Shell|apply_patch|Edit|Write|grep_files|ctx_execute|ctx_execute_file|ctx_batch_execute|ctx_fetch_and_index|ctx_search|ctx_index|mcp__"],
   ["PostToolUse", "posttooluse"],
   ["SessionStart", "sessionstart"],
+  ["SubagentStart", "subagentstart"],
   ["PreCompact", "precompact"],
   ["UserPromptSubmit", "userpromptsubmit"],
   ["Stop", "stop"],

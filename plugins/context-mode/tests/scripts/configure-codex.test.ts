@@ -197,6 +197,7 @@ describe("Codex context-mode integration configurator", () => {
       "PreToolUse",
       "PostToolUse",
       "SessionStart",
+      "SubagentStart",
       "PreCompact",
       "UserPromptSubmit",
       "Stop",

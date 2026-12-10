@@ -72,11 +72,20 @@ assert (codex_home / "bin/context-mode-mcp.mjs").is_file()
 assert (codex_home / "bin/context-mode-hook.mjs").is_file()
 hooks = json.loads((codex_home / "hooks.json").read_text())
 assert set(hooks["hooks"]) == {
-    "PreToolUse", "PostToolUse", "SessionStart", "PreCompact", "UserPromptSubmit", "Stop"
+    "PreToolUse", "PostToolUse", "SessionStart", "SubagentStart", "PreCompact", "UserPromptSubmit", "Stop"
 }
 for entries in hooks["hooks"].values():
     assert any("context-mode-hook.mjs" in hook["command"] for entry in entries for hook in entry["hooks"])
 PY
+
+child_routing=$(CODEX_HOME="$codex_home" GESTALT_HOME="$gestalt_home" \
+  node "$codex_home/bin/context-mode-hook.mjs" subagentstart </dev/null)
+case "$child_routing" in
+  *'curl -fsSL -o'*'ctx_fetch_and_index'*) ;;
+  *) printf 'Installed SubagentStart hook did not emit download guidance\n' >&2; exit 1 ;;
+esac
+cli_child_routing=$(node "$gestalt_home/runtime/context-mode/cli.bundle.mjs" hook codex subagentstart </dev/null)
+test "$cli_child_routing" = "$child_routing"
 
 CODEX_HOME="$codex_home" node "$root/scripts/verify-gestalt-skill-catalog.mjs" "$root" \
   >"$codex_home/skills-catalog.out"

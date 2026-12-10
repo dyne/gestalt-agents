@@ -18,6 +18,7 @@ const required = [
   "scripts/runtime-lock.mjs",
   "scripts/session-scratch.mjs",
   "hooks/runtime-hook.mjs",
+  "hooks/codex/subagentstart.mjs",
 ];
 
 for (const relative of required) {

@@ -4,7 +4,7 @@
  * Codex CLI hooks run behind the current `hooks` feature flag surface.
  * Prefer `[features].hooks`; the legacy `[features].codex_hooks` alias is still
  * accepted in current Codex builds.
- * 6 hook events: PreToolUse, PostToolUse, PreCompact, SessionStart,
+ * 7 hook events: PreToolUse, PostToolUse, PreCompact, SessionStart, SubagentStart,
  * UserPromptSubmit, Stop. PreCompact is runtime-gated on Codex builds that emit
  * the event.
  * Same JSON stdin/stdout wire protocol as Claude Code.
@@ -32,6 +32,7 @@ export const HOOK_TYPES = {
   POST_TOOL_USE: "PostToolUse",
   PRE_COMPACT: "PreCompact",
   SESSION_START: "SessionStart",
+  SUBAGENT_START: "SubagentStart",
   USER_PROMPT_SUBMIT: "UserPromptSubmit",
   STOP: "Stop",
 } as const;
