@@ -16,9 +16,11 @@ source discovery and large or uncertain evidence by intent below.
 1. Use an available native reader for small bounded reads and always for
    governing `AGENTS.md`, selected `SKILL.md`, plugin manifests, and a file
    before editing it. This is pre-edit inspection, not large-file analysis.
-2. Use native `create_file`, `edit_file`, or `apply_patch` for writes. Use
-   native `exec_command` for mutations and short, bounded command output;
-   use `write_stdin` only to continue a live native command session. Use
+2. Prefer native `apply_patch` for ordinary source writes. Include context
+   that identifies the intended occurrence. If the patch context is stale,
+   reread the target before retrying. Use another exposed native editor when
+   appropriate. Use native `exec_command` for mutations and bounded output.
+   Use `write_stdin` only to continue a live native command session. Use
    `view_image` to inspect a local image. Do not use shell write tricks when a
    native editor is available.
 3. Do not invent aliases. Use only exposed host names, including provider
@@ -107,6 +109,9 @@ limitation; do not repeat unchanged readiness probes.
 
 | Need | Tool |
 |---|---|
+| Find files by name | Scope `fd` (or `fdfind`) to the target tree. Fall back to `rg --files` with a glob. |
+| Read a known line range | Use a native range reader when exposed. Otherwise use a bounded, read-only shell command such as `sed -n '39,43p;43q' FILE`. |
+| Read a JSON or YAML field | Select its key path with `jq` for JSON or `yq` for YAML, or another available parser for that format. |
 | One uncertain or large command, API, test, build, or log analysis | `ctx_execute` |
 | One large file analysis without loading it in full | `ctx_execute_file` |
 | Several independent large inspections | `ctx_batch_execute` |
