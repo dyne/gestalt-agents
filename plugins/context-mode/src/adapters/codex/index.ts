@@ -102,6 +102,7 @@ const CODEX_HOOK_COMMANDS = {
   PreToolUse: "context-mode hook codex pretooluse",
   PostToolUse: "context-mode hook codex posttooluse",
   SessionStart: "context-mode hook codex sessionstart",
+  SubagentStart: "context-mode hook codex subagentstart",
   PreCompact: "context-mode hook codex precompact",
   UserPromptSubmit: "context-mode hook codex userpromptsubmit",
   Stop: "context-mode hook codex stop",
@@ -111,6 +112,7 @@ const LEGACY_HOOK_PATH_SUFFIXES: Record<keyof typeof CODEX_HOOK_COMMANDS, string
   PreToolUse: ["hooks/pretooluse.mjs", "hooks/codex/pretooluse.mjs"],
   PostToolUse: ["hooks/posttooluse.mjs", "hooks/codex/posttooluse.mjs"],
   SessionStart: ["hooks/sessionstart.mjs", "hooks/codex/sessionstart.mjs"],
+  SubagentStart: ["hooks/codex/subagentstart.mjs"],
   PreCompact: ["hooks/precompact.mjs", "hooks/codex/precompact.mjs"],
   UserPromptSubmit: ["hooks/userpromptsubmit.mjs", "hooks/codex/userpromptsubmit.mjs"],
   Stop: ["hooks/stop.mjs", "hooks/codex/stop.mjs"],
@@ -527,6 +529,12 @@ export class CodexAdapter extends BaseAdapter implements HookAdapter {
               command: CODEX_HOOK_COMMANDS.SessionStart,
             },
           ],
+        },
+      ],
+      SubagentStart: [
+        {
+          matcher: "",
+          hooks: [{ type: "command", command: CODEX_HOOK_COMMANDS.SubagentStart }],
         },
       ],
       PreCompact: [

@@ -17,6 +17,30 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { CodexAdapter } from "../../src/adapters/codex/index.js";
 import { EXTERNAL_MCP_MATCHER_PATTERN } from "../../src/adapters/codex/hooks.js";
+import { routePreToolUse } from "../../hooks/core/routing.mjs";
+
+describe("Codex download routing", () => {
+  const options = { mcpToolsAvailable: true };
+
+  it.each([
+    "curl -fsSL -o 'release bundle.zip' https://example.com/archive",
+    'wget -q -O "release bundle.zip" https://example.com/archive',
+  ])("passes quiet native file output through: %s", (command) => {
+    expect(routePreToolUse("Bash", { command }, undefined, "codex", undefined, options)).toBeNull();
+  });
+
+  it.each([
+    "curl https://example.com/archive",
+    "curl -fsSL -o '-' https://example.com/archive",
+    'curl -s https://example.com/archive >"/dev/stdout"',
+    'wget -q -O "/dev/fd/1" https://example.com/archive',
+  ])("redirects stdout to the matching guidance: %s", (command) => {
+    const result = routePreToolUse("Bash", { command }, undefined, "codex", undefined, options);
+    expect(result?.action).toBe("modify");
+    expect(result?.updatedInput?.command).toContain("curl -fsSL -o or wget -q -O");
+    expect(result?.updatedInput?.command).toContain("ctx_fetch_and_index");
+  });
+});
 
 describe("CodexAdapter — external MCP routing (#529)", () => {
   let adapter: CodexAdapter;

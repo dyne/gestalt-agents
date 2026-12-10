@@ -13,6 +13,7 @@ const allowed = new Set([
   "pretooluse",
   "posttooluse",
   "sessionstart",
+  "subagentstart",
   "precompact",
   "userpromptsubmit",
   "stop",

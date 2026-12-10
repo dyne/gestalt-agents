@@ -72,6 +72,9 @@ describe("hooks/codex/sessionstart.mjs — rule capture", () => {
     });
 
     expect(result.status, result.stderr || result.stdout).toBe(0);
+    const guidance = JSON.parse(result.stdout).hookSpecificOutput.additionalContext;
+    expect(guidance).toContain("curl -fsSL -o or wget -q -O");
+    expect(guidance).toContain("ctx_fetch_and_index");
 
     const rows = readRuleRows(codexHome);
     expect(rows).toEqual(

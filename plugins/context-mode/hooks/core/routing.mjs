@@ -15,6 +15,7 @@ import {
   createRoutingBlock, createReadGuidance, createGrepGuidance, createBashGuidance,
   createExternalMcpGuidance,
   createCodexRoutingReminder,
+  createCodexDownloadGuidance,
 } from "../routing-block.mjs";
 import { createToolNamer } from "./tool-naming.mjs";
 import { isMCPReady } from "./mcp-ready.mjs";
@@ -236,10 +237,14 @@ function stripHeredocs(cmd) {
  * Removes heredocs, single-quoted strings, and double-quoted strings.
  * This prevents false positives like: gh issue edit --body "text with curl in it"
  */
-function stripQuotedContent(cmd) {
-  return stripHeredocs(cmd)
-    .replace(/'[^']*'/g, "''")                    // single-quoted strings
-    .replace(/"[^"]*"/g, '""');                   // double-quoted strings
+function stripQuotedContent(cmd, keepStdoutAliases = false) {
+  return stripHeredocs(cmd).replace(/'([^']*)'|"([^"]*)"/g, (quoted, single, double) => {
+    const value = single ?? double;
+    // Keep literal stdout aliases visible to the Codex download classifier.
+    return keepStdoutAliases && /^(?:-|\/dev\/stdout|\/dev\/fd\/1)$/.test(value)
+      ? value
+      : quoted[0].repeat(2);
+  });
 }
 
 /**
@@ -690,7 +695,8 @@ export function routePreToolUse(toolName, toolInput, projectDir, platform, sessi
 
     // curl/wget detection: strip quoted content first to avoid false positives
     // like `gh issue edit --body "text with curl in it"` (Issue #63).
-    const stripped = stripQuotedContent(command);
+    const codexDownloadRouting = platform === "codex";
+    const stripped = stripQuotedContent(command, codexDownloadRouting);
 
     // curl/wget — allow silent file-output downloads, block stdout floods (#166).
     // Algorithm: split chained commands, evaluate each segment independently.
@@ -712,6 +718,8 @@ export function routePreToolUse(toolName, toolInput, projectDir, platform, sessi
 
         if (!hasFileOutput) return true; // no file output → dangerous
 
+        if (codexDownloadRouting && /(?:\s(?:-o|-O|--output|--output-document)(?:\s+|=)|>{1,2}\s*)(?:-|\/dev\/stdout|\/dev\/fd\/1)(?:\s|$)/.test(s)) return true;
+
         // Stdout aliases: -o -, -o /dev/stdout, -O -
         if (isCurl && /\s(-o|--output)\s+(-|\/dev\/stdout)(\s|$)/.test(s)) return true;
         if (isWget && /\s(-O|--output-document)\s+(-|\/dev\/stdout)(\s|$)/.test(s)) return true;
@@ -732,7 +740,9 @@ export function routePreToolUse(toolName, toolInput, projectDir, platform, sessi
         return mcpRedirect({
           action: "modify",
           updatedInput: {
-            command: `echo "context-mode: curl/wget redirected. Call ${t("ctx_execute")}(language, code) to fetch the URL, derive your answer in code, and print only the result — the raw HTTP body stays in the sandbox instead of entering your conversation. Or call ${t("ctx_fetch_and_index")}(url, source) when you want to query the response later via ${t("ctx_search")}. Both have full network access. Retry the same call on a transient DNS error (EAI_AGAIN, ETIMEDOUT, ENETUNREACH)."`,
+            command: codexDownloadRouting
+              ? `echo "context-mode: curl/wget redirected. ${createCodexDownloadGuidance(t)} For one-off analysis, use ${t("ctx_execute")} and print only the finding."`
+              : `echo "context-mode: curl/wget redirected. Call ${t("ctx_execute")}(language, code) to fetch the URL, derive your answer in code, and print only the result — the raw HTTP body stays in the sandbox instead of entering your conversation. Or call ${t("ctx_fetch_and_index")}(url, source) when you want to query the response later via ${t("ctx_search")}. Both have full network access. Retry the same call on a transient DNS error (EAI_AGAIN, ETIMEDOUT, ENETUNREACH)."`,
           },
           // D2 PRD Phase 3.1: marker payload for PostToolUse byte accounting.
           redirectMeta: {

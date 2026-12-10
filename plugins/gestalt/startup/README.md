@@ -73,6 +73,7 @@ and [reference](https://developers.openai.com/codex/config-reference/).
 | Mobile capabilities / Mobile | `src/server/platform/codex/codex-capabilities.ts` composes `developer_instructions`; `session-runtime.ts` sends sticky thread config. | Thread start/resume and supported runtime rebind; persistence must be tested in Mobile. |
 | Discovery catalog / Codex and package | `.codex-plugin/plugin.json` exposes `./skills/`; names/descriptions locate skills, not loaded content. | Native skill discovery; each fresh agent resolves its own tools. |
 | Full workflow / owning skill | `skills/*/SKILL.md` and selected references; task triggers and existing mandatory reads decide loading. | Current loaded revision; conditional capability readiness stays dynamic. |
+| Context-mode routing / managed Codex hooks | The same compact reminder goes to `SessionStart` and `SubagentStart`. The latter reads no session memory. The pre-tool hook redirects raw HTTP output and leaves quiet file transfers on the native shell path. | Session startup, resume, compaction and child startup when the hooks are enabled and trusted. |
 
 Manager/Mobile paths above identify their owning repositories, not files in
 Agents. This inventory describes source behavior; it is not a live prompt

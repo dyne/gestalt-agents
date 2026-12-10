@@ -112,6 +112,7 @@ const HOOK_MAP: Record<string, Record<string, string>> = {
     posttooluse: "hooks/codex/posttooluse.mjs",
     precompact: "hooks/codex/precompact.mjs",
     sessionstart: "hooks/codex/sessionstart.mjs",
+    subagentstart: "hooks/codex/subagentstart.mjs",
     userpromptsubmit: "hooks/codex/userpromptsubmit.mjs",
     stop: "hooks/codex/stop.mjs",
   },

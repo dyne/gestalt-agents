@@ -1,6 +1,6 @@
-0644 b8651e572b7742bc499887a003e4f3c049c8d61f5ff634375fc099bd7b7efead  tests/scripts/configure-codex.test.ts
+0644 29f78e18a52d7e7e67ca46ff7235a18c8db9d863a5e25f477c40c7986b422561  tests/scripts/configure-codex.test.ts
 0644 00f094275f9376343897d6ac82c995ddc99e7a68c3c74e840a064011c22600c3  tests/session/session-goal.test.ts
-0644 7d00474ee1ddbba7bd598e9d2076576f5a104fafa6775d2850563d0a16992f1d  src/cli.ts
+0644 213f036b58e84b009b27717b2d2bdc15bcba22f9398688ceccd9a103e6cc98dd  src/cli.ts
 0644 016b08806075962abb8b0ebd160d9cb5c5ca3aa0055dd4a10ef52894b1ffed20  tests/fixtures/playwright-network.txt
 0644 01c2684f62af6748776c76ebaf48406cbca5c89ec2905be2ff0bbbaf38f2297f  src/adapters/cursor/config.ts
 0644 01ed59fd34f0ef4db81dc49df4af5b6dc67017d20dee913ce5cb42972279eefb  tests/session/session-pipeline.test.ts
@@ -9,7 +9,7 @@
 0644 072dd15b1b66abb04c15190db17613adda0c176a0ed41b766a358f6633fa3351  tests/session-hooks-smoke.test.ts
 0644 0873486d636e7ae0e20123cf25f3cf82c4c030f7fd60f3e55bb17b1bf51c74e4  tests/core/search.test.ts
 0644 0918637104aced3887c92f9279f66d0d097d1bdd9fab16d37e4f0f0e02a02193  tests/adapters/pi-bridge-parent-death.test.ts
-0644 099ed8bb17515270b50357afa5f81300d0622059cf86e9d6f79b0cbbacf8cc25  tests/adapters/codex-external-mcp-routing.test.ts
+0644 5d96d6d58e25fd2b458a7173209b3e0b4705df3565c9e1a0818c1131a6250bd4  tests/adapters/codex-external-mcp-routing.test.ts
 0644 09d3782764f59de3c80b084e616ba45a94f7cfc37092faef59de21f413796dfa  tests/util/postinstall-heal.test.ts
 0644 0a755f13da488a21ac9fb019c74cb0130c25df48fce325419bdc5528e376a2c9  .mcp.json
 0644 0add324d8d92192dd2527bd92371a994f63eb6d4236ff5074efd4ca8db3bdaf4  tests/adapters/zod3tov4-e2e.test.ts
@@ -55,7 +55,7 @@
 0644 223d4edb16a6b6c66e597af114210032ab47e3c40a2dd0bced89cb649344f57b  tests/executor/cwd-override.test.ts
 0644 224e48ce95ec33f2f8ba142d899ba36771a1f1c2ad3c007e406fc9427202190a  tests/store.test.ts
 0644 2284fb0abdeb99dfce885fadf9c20f1a197614fd332bd77e7a024b8b408406bc  tsconfig.json
-0644 2312a77f3a0c5cf7b4fd89229381f0c909e1ab1a7030a8d1a0def4bb9494a5c8  tests/hooks/codex-sessionstart-rule-capture.test.ts
+0644 3ece539c01ce0245f18c4d041ea47f65ed032771da5f9e2b80062a86767366de  tests/hooks/codex-sessionstart-rule-capture.test.ts
 0644 238982eb80be3caa1bda6a3353b728ffe87b7b895dd0b237b9b17143eb7e5525  tests/hooks/hook-latency.test.ts
 0644 23bef8f3317106caf30bc669500dce0cfb1b3f6ea2e2a1bc3ca734457385ec6f  src/adapters/opencode/plugin.ts
 0644 2545c0a7ccc2664abb4c68c5b69dd6effacd9625502e771bcde866b3535fe21a  src/session/project-attribution.ts
@@ -96,7 +96,7 @@
 0644 389fbdb2cddd832d5c4d470e97cf97cfc7be096edcb97d5cc941f078a992da7a  tests/adapters/detect-ambiguity-matrix.test.ts
 0644 3a4bf98e5a9c83e6634af8eeee7381952b465a996b2e9191435789a2812ed2f9  tests/mcp-integration.ts
 0644 3afb89b9be549e94a1f47f4abbde3d7f0c359f84c408ff248b79e14fed6ebee3  tests/session/tool-calls-persistence.test.ts
-0644 3b3e20cd52535651947bf15ac4d378ae38129cc1251f6f8dd05e38a66438f34e  tests/hooks/core-routing.test.ts
+0644 6fe65697de7a1ab526386cdfa96cdca98a2b594538fbdc034d9c290a2fa50003  tests/hooks/core-routing.test.ts
 0644 3b4da42eebf6f0278d06df418a055004c431867f2f9bc387edf04398161b1c2e  tests/adapters/pi-help-skip-bootstrap.test.ts
 0644 3ca4f97139713a2a4370f22b6fd661785b46e7e219e496bd61021dafe0ba95b8  tests/scripts/assert-bundle.test.ts
 0644 3d31580ad41412399ffd4824b2b6d80072e413e13ad027ef381caf0f52cdd2ed  hooks/codex/pretooluse.mjs
@@ -104,8 +104,8 @@
 0644 3e70c5ec0bf019b6e87b35a29887cf262f00eb0d7f5eb752fb1782968a987fb2  .gitattributes
 0644 3ebc05d31d9ac68d3b950d05546f29b01586322660c38c8c94c4447c60cc359f  tests/fixtures/tsc-errors.txt
 0644 3f04e6ae11958ebc17545b5c69649c8a11fa0e90bc04439e179b61067b33de63  tests/adapters/opencode.test.ts
-0644 3f06cfbce24fdfde17b4ff03bb25796471c8a9eadd671c125cd8ec6ba1bacb91  configs/codex/AGENTS.md
-0644 f903911d95b3c50426bcd6278b310eb40831071bd9e495fba85e2a500dcb06e9  UPSTREAM.md
+0644 8257735f92a1af9127817bab92b3ab3e69862e4dedf2e396ad839b203eac0625  configs/codex/AGENTS.md
+0644 e17203085876be038ba2396aa355cd87bbd9bb96ca62860a7c87ee2462b456fa  UPSTREAM.md
 0644 60f1759686db818be29ce2bac73c7be132795439954869e7f5ce0e049e0cfa02  .codex-plugin/plugin.json
 0644 a04cc7189e51512fdebb1aeed68d87b571af7a8287f9b537154e1863195e6814  src/server.ts
 0644 2933d8a81c02a7475973a05328ce2c5acb9021bb89938936dbff1342b8b3c284  scripts/runtime-preflight.mjs
@@ -156,7 +156,7 @@
 0644 615b46fac8199c16bcf641b9f610026f839b159dc90cedbd6bd69e1b2b6ea067  tests/integration/project-dir-strict.test.ts
 0644 62236eed15011d6cca701fa565044042d8d1b9ed1fa77b5324318f74a15d5d1b  tests/util/package-deps-policy.test.ts
 0644 62af1941eca55afe7802e9a3b30036620650f29049bc47dc26ebedaec8381ad8  tests/hooks/sessionstart-shell-snapshot-heal.test.ts
-0644 5e14bbccfbc88d7e9c44778d02d0256d6a954cd00658e4d38064bcb2211bcc32  scripts/configure-codex.mjs
+0644 9932af8435628345d023ead350a9371e0f50e5199ce87c2a9c1ce62980e76b7b  scripts/configure-codex.mjs
 0644 637963ccb6881e3e61d9acbea781ce97709ec2108c44fa47bb21931f91fc4d17  tests/session/format-datetime.test.ts
 0644 63d70f789db4f4c6d0a68f16c4da7b9fc7152005c1032cd7c13d8989ee3029f5  src/adapters/claude-code/index.ts
 0644 652b0f7e7e092e44ff84f6b769748edb1e4baac0aa4258ec253db9493b94d94c  tests/context-comparison.ts
@@ -179,7 +179,7 @@
 0644 6efd65c191e47b0093a9470cce48a003f2907c238b55d362dc74349e6d9490a1  src/fetch-cache.ts
 0644 6ffb3a4e2387b48eccd61442b62408ce34e639fd268ad0fff149ffdc9722de2c  tests/adapters/qwen-code.test.ts
 0644 703008d365c52d777b9b71e01e345e35b5ce930c7721e338b077e456a35574c6  tests/stale-detection.test.ts
-0644 70d6e00b4b55a2a7b7c3324f63de30490b019d85e51b6af152039f344737f2ae  tests/adapters/codex.test.ts
+0644 17513183e1758296e9579b2ff484dfbb240f218c0c7fe122bba3ea20423a8913  tests/adapters/codex.test.ts
 0644 712383f0944294729378a54a5d691b9b16dd387dbad5c038c08f2c2e759b2c09  tests/benchmark-results-v04.json
 0644 71503bafc46884679eaa77c88c633bee0addd9a5c8501a21a19de235c54253f6  tests/supervision-lifecycle.test.ts
 0644 71a74bf1d99382b6ea2105f189a4ac5d124edbf0e7afc363ebb895d4ab6ebfbb  tests/statusline.test.ts
@@ -197,7 +197,7 @@
 0644 7686b157ae56b8bbfef6093114e8e6bdd533b70c4ca0d707af3d39f7a545b3a6  tests/adapters/openclaw-usage-handler.test.ts
 0644 769a68f66f879c6d442a441ca69f4d58f84a6442742bfc5d02ab5f3fc7103468  src/security.ts
 0644 76a5f3ca2df7d30c7e72064144c86106121d64a1b085b6df514b90b12055746c  tests/adapters/cursor.test.ts
-0644 7719428884b5d58bb675e3652089690b34fef3fd6b39e158c06ba8c22c4ba082  configs/codex/hooks.json
+0644 d87d46196eb8e0daa289aea1c699bec9fccc9d90eebeed90a28abb7ed05e3b3e  configs/codex/hooks.json
 0644 26b39397cf7b3fda5c110aa35e58abcc194ffd352338b9d83903060787b38140  src/search/auto-memory.ts
 0644 dcdc242832fb465567adf2794c5d3f5d6579db3bd6a52a340814744f543887b5  hooks/core/mcp-ready.mjs
 0644 7ac43d0682ace8c7e01b959e7588ce0d36b41e594a3c390ee2b7b4e98b58a61a  src/adapters/copilot-cli/hooks.ts
@@ -207,7 +207,7 @@
 0644 7d239b37d3cb5e923e2a5997dbba03031a11b64eace24f4708edf3f660822324  tests/adapters/antigravity.test.ts
 0644 7d7e32e015494511cbc00ba207271338baa67713164318cb27449c35322fb43a  tests/core/routing.test.ts
 0644 7dc71310860b5ccf8d38b882976f79ecea632f2e8eac2c38b8fae6bd3269f538  tests/use-cases.ts
-0644 80c5fd3f313c573f3b2316f0e4bc003103f03f4dd84ab03752fa0468b9d47e65  src/adapters/codex/hooks.ts
+0644 2fd93d406e2d9c945baa2131a52772cc4faa557ef82fc9b77a9390d81b3e293b  src/adapters/codex/hooks.ts
 0644 80c6ccb6de0ece615174441440d3f9c50403c2a59bc0d3dafb6c6e340eccae0c  src/adapters/jetbrains-copilot/hooks.ts
 0644 82a10531ced91d224b538d8c53951e327857f891ffa4cba257d2e86f52332a62  tests/hooks/run-hook.test.ts
 0644 833a8ed993e23b8ae6f4e9ea0f0961f57b0ab292e33aa0f2f48b8908eabf5392  src/adapters/gemini-cli/index.ts
@@ -247,7 +247,7 @@
 0644 98c832e67cae3ea6160ec6e092a65bea0b03c79f50c1e19201a4942a0409ccc5  tests/util/project-dir.test.ts
 0644 98cd35764a2fdbe8f3120c3dbcfcbc09bf900b703c4d91572fc6030ce4c16a90  tests/adapters/copilot-base-cwd-consistency.test.ts
 0644 9a01745306c7073f599e192f3d98d63c7b50973eab80cccc176a6d6fae5ef5cb  src/session/model-prices.json
-0644 16c9fe7434c35e25786406436b51807799f38abf138199d28ad3aff984c449aa  hooks/routing-block.mjs
+0644 9aead067b28ae58af1139d5217d91e5710ea3fd5c286e39b69bfd89f7bacff4c  hooks/routing-block.mjs
 0644 b725f551d878d1f5afbddfd7da8a8d60f28248514f0cea87520f7c350b6472db  hooks/codex/platform.mjs
 0644 9abae7346366c2d7d7064890726d06168f36515941fc092259bd94f7820b0090  tests/store-bytecap.test.ts
 0644 2930efd81c1e5eb8b0fb47c3ee5032b2ba82e30057060cd531146e6ad83dd0bf  src/search/ctx-search-schema.ts
@@ -330,7 +330,7 @@
 0644 cff37a8a2b4f884bd96582a197de71434b6d1d96f656a5dd4d2fc262949d9fd0  tests/adapters/gemini-cli-external-mcp-routing.test.ts
 0644 d0307fa05b356fbd45451317ffeb324dcbf959577772a9da0b7c87d9c98d7a02  tests/fixtures/context7-tailwind-docs.md
 0644 d0775b698ea5dafb25db1d1097367139379cfe4f24502d33f0cd3def40914054  tests/util/claude-config.test.ts
-0644 d0a6a0c1f22f2cbae7a1277cccaa7c35818b8cad9ee4417e169da0158ae21330  src/adapters/codex/index.ts
+0644 fa2c62e4b49aca4a8270c842294f36ff85b77c1ff08295209888c186d3722eb7  src/adapters/codex/index.ts
 0644 d0ea0de8af0569b780f9300ee4874a5a331fb35e293d1f8ea60ebbecde145801  src/session/pricing.ts
 0644 d0f7d4b4511201a2981ed7633b053f7036c3a9c3e20d8bda1ce8cdf25c40fde5  src/adapters/pi/mcp-bridge.ts
 0644 d189980b14b9cb3a45c7d23af8960edd0148d79dcab22a417ea2594c605632c3  src/adapters/cursor/index.ts
@@ -341,7 +341,7 @@
 0644 d2eb4f7ea92aefde00ac6e3e5e1220fe885c3875ba6cd34cd0a06ed8dc70e874  src/util/claude-config.ts
 0644 d4906bfbf1adc432f0d157ae758a3a36ac1af5a2d9678502db35836c885a9e2b  tests/core/deny-policy.test.ts
 0644 d598a807f38358338c2a59ed1381ffd567230b893d2dd35745480ccdd5c65b5f  tests/session/extract-exit-worktree.test.ts
-0644 41a601647833ec921d4fd513fd0ea1bfc16e11e074338cb5d6f5268ccabd2795  hooks/core/routing.mjs
+0644 e1f2869795f97f626c1ae4e5aa78830e861d2cb25e3cfe876664d99cec502d27  hooks/core/routing.mjs
 0644 d5ac621ea6db5059eea6da094131d398c1768972ac03a2b554685a1f02fcb8ce  tests/session/parse-openclaw-usage.test.ts
 0644 d5b2008441b2facedef7f68db7886b03b4341aa9bec460be226ef8d17d50e631  tests/cli/open-browser.test.ts
 0644 d5d5f0d920f0f0efaeedfc449453c27c5362ce9daebb2cd82d04b6c46bd6ef22  src/adapters/claude-code-base.ts
@@ -422,12 +422,12 @@
 0755 3b0ef506a9c5dce94489443a7140e1e009c4ce9f1611f38d763451d40aa5a84a  scripts/ctx-debug.sh
 0755 41952548f197dc40bac50afff2126802c83fc9cbbe8ecc86743cacaeb0ced001  hooks/sessionstart.mjs
 0755 4b8b1599057fba8aa9466f6184cec2fe48548a7cafa7c5faf50dae7cef8b2cc1  hooks/precompact.mjs
-0755 549e59076f9b65b54f967525e0398446c19b214566a2666a4616e69658dd97b0  hooks/runtime-hook.mjs
+0755 ce5a428426937ec06f3481c6045fab2391d000541af9e70be4092cf86af35e62  hooks/runtime-hook.mjs
 0755 9d87b152295b37474429997c88e80974da7c4a25d52630a7ac26b6cd959cf88f  scripts/install-runtime.mjs
 0755 ddf19262e486dd5ac039cb410e0c0bb87f9e51023abdaa8f8855f003c93a7780  scripts/tier2-smoke/assert-stats.mjs
 0755 88942ddeef41be474b198ccc802e044f4962005f8b8ee180488efee81baa8fcf  start.mjs
 0755 cab34ac986b74f3a0799844d2799c74027a5ff61874e2bfdeef739c2ed2a5cc5  scripts/prepare-runtime.mjs
-0755 e90c0fdd8a7598f9bb534c6a07e3ec062d1e02c89f4beb2a4d4f14951f2607bf  scripts/assert-codex-package.mjs
+0755 fa921cef5f074023fc563248f2b656767b9ce81be5d1498aeec457dbc57575b0  scripts/assert-codex-package.mjs
 0755 d777abc6bfa2350526facc34f1f4502bc351dc01e67ad5a21244bc58cfbb3e9b  hooks/userpromptsubmit.mjs
 0755 38b03e620f878181297bee133fc4fed8c75fc8bf4eabc5c170f65426a705213b  hooks/pretooluse.mjs
 0644 f01f2b3107fbe4b01446078a0c90dd43856a9582b15036af138b674f2dbdb320  src/evidence/extract.ts
@@ -489,3 +489,4 @@
 0644 970ec537116b54418358d5e8d7c587f2ab82fca5c1e4a5828215c9f1f9080d33  src/command-capture.ts
 0644 1191fc268d18486ff80c50d0f1946a5aa80c25b6e89445cecd681ef18defb5c9  src/source-scope.ts
 0644 94a73843d587db56397ba8b0e66d22bf1eb32c24fb726e1115c31ad9ed21f1fc  tests/core/session-commands.test.ts
+0644 bad9898c7b2cc7f1b663b10722075d0230178d7cc8bddeb7440f50fd347a9f1f  hooks/codex/subagentstart.mjs

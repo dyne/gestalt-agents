@@ -15,6 +15,13 @@ and contents while excluding generated dependencies and build artifacts.
 
 ## Downstream changes
 
+- Aligns Codex's routing template, live session and child reminder, and HTTP
+  redirect guidance. Silent downloads to an explicit file use native
+  execution. Document research uses the indexer. The Codex hook recognizes
+  quoted stdout aliases in flagged output or shell redirects.
+  The managed Codex SubagentStart hook emits the same bounded routing reminder
+  without loading session memory or repeating the Gestalt bootstrap.
+
 - Captures native foreground command output in private workspace scratch,
   returning the original exit status, log path, and a bounded diagnostic
   locator. Codex refreshes the routing reminder on interactive prompts and
