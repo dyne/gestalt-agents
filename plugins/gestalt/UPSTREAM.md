@@ -30,7 +30,7 @@ generation are omitted. Setup no longer selects those six overlapping skills;
 it does not delete user-installed copies. The plugin skill remains the single
 runtime source; operator details stay in its on-demand lifecycle reference.
 
-- Downstream adaptation versions: `1.0.4` (coding); `1.0.0` (security, scripting)
+- Downstream adaptation versions: `1.0.5` (coding); `1.0.0` (security, scripting)
 - Coding requires workspace-backed project files and verifies delivery independently
   of disposable checkouts, runtime storage and links into those locations.
 - Imported local snapshot: `skills-used`, supplied by the user, 2026-10-26
@@ -68,6 +68,10 @@ replaced with an invented permission grant.
 ## Coverage and deliberate changes
 
 ### Coding
+
+Adaptation `1.0.5` uses native context-mode scope discovery for the active Git
+checkout, Serena read paths, and an existing CMake build. Native checkout and
+build verification remains available without the helper.
 
 Adaptation `1.0.3` routes definitions, callers, and symbol-scoped edits on
 existing code to the optional managed Serena workflow. It preserves native

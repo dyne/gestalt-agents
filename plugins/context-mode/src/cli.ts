@@ -22,6 +22,8 @@ import { request as httpsRequest } from "node:https";
 import { resolve, dirname, join, sep, basename, isAbsolute } from "node:path";
 import { devNull, homedir } from "node:os";
 import { createTaskDirectory, resolveScratchDirectory, scratchEnvironment, taskUsageDirectories } from "../scripts/session-scratch.mjs";
+import { captureCommand } from "./command-capture.js";
+import { sourceScope } from "./source-scope.js";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   detectRuntimes,
@@ -199,6 +201,10 @@ function printHelp(): void {
     "  context-mode                         Start MCP server (stdio)",
     "  context-mode task-dir [workspace]     Create a private workspace tmp directory for task files and checkouts",
     "  context-mode task-usage [workspace]   Show workspace tmp directories and current runtime by disk usage (Unix)",
+    "  context-mode capture [--workspace ABS] -- COMMAND [ARG...]",
+    "                                       Save native command output and return bounded status and log location",
+    "  context-mode scope [--workspace ABS] [--build DIR] [SOURCE]",
+    "                                       Identify the checkout, Serena paths and matching CMake build",
     "  context-mode index <path>            Index a file or directory into the FTS5 knowledge base",
     "  context-mode search <query...>       Search the current project's FTS5 knowledge base",
     "  context-mode doctor                  Diagnose runtime issues, hooks, FTS5, version",
@@ -251,6 +257,14 @@ if (args[0] === "--help" || args[0] === "-h" || args[0] === "help") {
   console.log("KiB\tDirectory");
   for (const { path, kib } of rows.sort((a, b) => b.kib - a.kib || a.path.localeCompare(b.path)))
     console.log(`${kib}\t${JSON.stringify(path)}`);
+} else if (args[0] === "capture" || args[0] === "scope") {
+  try {
+    if (args[0] === "capture") process.exitCode = await captureCommand(args.slice(1));
+    else console.log(JSON.stringify(await sourceScope(args.slice(1))));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "Context-mode command failed");
+    process.exitCode = 1;
+  }
 } else if (args[0] === "index") {
   indexCommand(args.slice(1)).then((code) => process.exit(code));
 } else if (args[0] === "search") {

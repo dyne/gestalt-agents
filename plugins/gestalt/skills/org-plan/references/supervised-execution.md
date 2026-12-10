@@ -187,17 +187,21 @@ mutations still require projection and host `update_plan` under SKILL invariant
 review, model and checkpoint gates remain mandatory. Manual Off and attention
 permit ownership observation only, never automatic dispatch.
 
-For running work without a pending decision, use available agent/process event
-waits in the same turn or accepted long-wait leases below. No repeated
-health/list/status loops or gratuitous followups. Use `followup_task` only for
+For running work without a pending decision, prefer a long-wait lease below
+before the first agent or process poll when automatic continuation is available
+and a known long operation is the only dependency. Use a same-turn event wait
+for short work or when the lease is unavailable, then inspect current state
+after a wake. No repeated health/list/status loops or gratuitous followups.
+Use `followup_task` only for
 next authorized work, missing evidence/corrections, or idle incomplete executors.
 Recover actionable errors safely in the same turn; only exhausted table-qualified
 blockers use attention. Answer status questions and perform the lifecycle disposition.
 
 ## One-shot long-wait lease
 
-Before yielding for work expected to take longer than the ordinary Autopilot
-control interval, call `gestalt_autopilot_wait_lease` with version 2, unique
+After dispatching or observing known long work, register its lease as soon as
+there is no immediate supervision action. Call `gestalt_autopilot_wait_lease`
+with version 2, unique
 `reportId` and `leaseId` values, the smallest relevant `wakeConditions`, and
 `maxWaitMs` between 60000 and 86400000. The first matching observable event or
 the deadline resumes normal Autopilot control. This is one episode, not a pulse

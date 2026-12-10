@@ -5,7 +5,7 @@ import "../suppress-stderr.mjs";
  * Codex CLI sessionStart hook for context-mode.
  */
 
-import { createCodexRoutingReminder } from "../routing-block.mjs";
+import { createCodexOutputReminder, createCodexRoutingReminder } from "../routing-block.mjs";
 import { createToolNamer } from "../core/tool-naming.mjs";
 
 const toolNamer = createToolNamer("codex");
@@ -60,6 +60,8 @@ try {
   const raw = await readStdin();
   const input = parseStdin(raw);
   const source = input.source ?? "startup";
+  if (source === "compact" || source === "resume")
+    additionalContext += "\n" + createCodexOutputReminder(toolNamer);
   const projectDir = getInputProjectDir(input, CODEX_OPTS);
 
   if (source === "compact" || source === "resume") {

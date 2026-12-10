@@ -1,7 +1,7 @@
 ---
 name: coding
 metadata:
-  adaptation_version: "1.0.4"
+  adaptation_version: "1.0.5"
 description: Write, review, or refactor application code and architecture. Use for features, APIs, DDD, bounded contexts, aggregates, Clean/Hexagonal Architecture, vertical slices, ports/adapters, repositories, CQRS, events, and monolith decomposition. Follow existing conventions; apply deeper patterns only when needed. Shell-only work belongs to scripting.
 ---
 
@@ -31,6 +31,16 @@ removing it. Use `git worktree remove` for linked worktrees.
 For broad/repeated discovery, use scoped `rg` and current source reads. If `rg`
 is unavailable, use native text search. Verify repository and path identities
 before treating another checkout's example as current local behavior.
+
+In a new checkout or build, run native `context-mode scope [SOURCE]` when
+available. Use its checkout as Git's working directory. For read-only Serena
+queries, map `checkoutPath` and `relativePath` to `checkout_path` and
+`relative_path` when the live schema accepts them. Omit a null checkout path.
+For CMake or CTest, use the verified build directory and
+pass `--build DIR` when the intended build is elsewhere or ambiguous.
+Keep that scope until the checkout or build changes. Without the helper,
+resolve the checkout with `git rev-parse --show-toplevel` from the target
+directory and verify the build belongs to it before use.
 
 When work reaches a specific existing symbol, use `$gestalt:serena` if the
 managed connection is available.
