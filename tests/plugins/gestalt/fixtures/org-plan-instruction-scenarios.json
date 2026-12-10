@@ -1,6 +1,10 @@
 {
   "schemaVersion": 1,
   "scenarios": [
+    {"id":"source-edit-stale-context","source":"routing","section":"Routing contract","requires":["native apply_patch for ordinary source writes","context.*intended occurrence","patch context is stale.*reread the target before retrying"]},
+    {"id":"scoped-filename-search","source":"routing","section":"Tool selection","outcome":"Find files by name","requires":["fd.*fdfind.*target tree","rg --files.*glob"]},
+    {"id":"bounded-line-read","source":"routing","section":"Tool selection","outcome":"Read a known line range","requires":["native range reader when exposed","bounded, read-only shell command.*sed -n"]},
+    {"id":"structured-field-read","source":"routing","section":"Tool selection","outcome":"Read a JSON or YAML field","requires":["key path.*jq for JSON.*yq for YAML"]},
     {"id":"serena-additional-source-tree","source":"serena","section":"Operation workflow","requires":["additional checkouts, unpacked dependencies, or test source trees.*live schema for find_symbol, get_symbols_overview, or find_referencing_symbols","advertises checkout_path.*workspace-relative source root on each call","relative_path.*returned paths relative to that tree","parameter is absent.*scoped rg and file reads in that tree"]},
     {"id":"shared-source-exclusions","source":"routing","section":"Tool selection","requires":["recursive source searches and directory indexing.*gestalt source-excludes.*when available","Prune matching directories before descent and honor project ignore files","older managers.*normal exclusions"]},
     {"id":"coordinated-semantic-readiness-parity","source":"coordinated","section":"Route by intent","outcome":"Local definitions/bodies, callers or structured semantic edits","requires":["Serena's operation table.*#operation-workflow","local extraction for definition/body; verified references for callers/interface impact","edit authority remains separate"]},
