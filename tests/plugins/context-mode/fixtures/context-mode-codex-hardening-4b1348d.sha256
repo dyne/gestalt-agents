@@ -9,7 +9,7 @@
 0644 072dd15b1b66abb04c15190db17613adda0c176a0ed41b766a358f6633fa3351  tests/session-hooks-smoke.test.ts
 0644 0873486d636e7ae0e20123cf25f3cf82c4c030f7fd60f3e55bb17b1bf51c74e4  tests/core/search.test.ts
 0644 0918637104aced3887c92f9279f66d0d097d1bdd9fab16d37e4f0f0e02a02193  tests/adapters/pi-bridge-parent-death.test.ts
-0644 5d96d6d58e25fd2b458a7173209b3e0b4705df3565c9e1a0818c1131a6250bd4  tests/adapters/codex-external-mcp-routing.test.ts
+0644 e74cd85fecdf0abace2e582acd8f6db244888670849fa55acd4d8247db257fd6  tests/adapters/codex-external-mcp-routing.test.ts
 0644 09d3782764f59de3c80b084e616ba45a94f7cfc37092faef59de21f413796dfa  tests/util/postinstall-heal.test.ts
 0644 0a755f13da488a21ac9fb019c74cb0130c25df48fce325419bdc5528e376a2c9  .mcp.json
 0644 0add324d8d92192dd2527bd92371a994f63eb6d4236ff5074efd4ca8db3bdaf4  tests/adapters/zod3tov4-e2e.test.ts

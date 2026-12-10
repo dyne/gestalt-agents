@@ -14,13 +14,20 @@
  * already wires both). The negative-lookahead pattern below carves out any
  * `mcp__` tool name whose server segment contains `context-mode`.
  */
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { CodexAdapter } from "../../src/adapters/codex/index.js";
 import { EXTERNAL_MCP_MATCHER_PATTERN } from "../../src/adapters/codex/hooks.js";
 import { routePreToolUse } from "../../hooks/core/routing.mjs";
+import { isMCPReady } from "../../hooks/core/mcp-ready.mjs";
+
+vi.mock("../../hooks/core/mcp-ready.mjs", () => ({ isMCPReady: vi.fn() }));
 
 describe("Codex download routing", () => {
+  const ready = vi.mocked(isMCPReady);
   const options = { mcpToolsAvailable: true };
+
+  beforeEach(() => ready.mockReturnValue(true));
+  afterEach(() => ready.mockReset());
 
   it.each([
     "curl -fsSL -o 'release bundle.zip' https://example.com/archive",
@@ -39,6 +46,14 @@ describe("Codex download routing", () => {
     expect(result?.action).toBe("modify");
     expect(result?.updatedInput?.command).toContain("curl -fsSL -o or wget -q -O");
     expect(result?.updatedInput?.command).toContain("ctx_fetch_and_index");
+  });
+
+  it("passes stdout through while the MCP server is unready", () => {
+    ready.mockReturnValue(false);
+    const result = routePreToolUse(
+      "Bash", { command: "curl https://example.com/archive" }, undefined, "codex", undefined, options,
+    );
+    expect(result).toBeNull();
   });
 });
 
