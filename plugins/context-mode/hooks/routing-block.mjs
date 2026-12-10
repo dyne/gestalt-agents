@@ -89,6 +89,10 @@ export function createCodexRoutingReminder(t) {
   return `<context-mode>Analyze large output with ${t("ctx_batch_execute")} or ${t("ctx_execute_file")}. Return findings only. Query indexes with ${t("ctx_search")}. Use native tools for writes and AGENTS.md/SKILL.md reads. ${SESSION_SCRATCH_GUIDANCE}</context-mode>`;
 }
 
+export function createCodexOutputReminder(t) {
+  return `<context-mode>For noisy foreground tests or builds, run \`context-mode capture -- COMMAND\` in the native shell. Analyze its log with ${t("ctx_execute_file")} and return findings only. Resolve unfamiliar checkouts or builds with \`context-mode scope\` before using project tools.</context-mode>`;
+}
+
 export function createReadGuidance(t) {
   return '<context_guidance>\n  <tip>\n    Reading to Edit the file? Read is correct — Edit needs the exact bytes in your conversation to match against.\n    Reading to analyze, summarize, or extract from the file? Use ' + t("ctx_execute_file") + '(path, language, code) — the bytes stay in the sandbox and only what your code prints enters your conversation.\n  </tip>\n</context_guidance>';
 }

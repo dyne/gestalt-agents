@@ -67,6 +67,20 @@ describe("hooks/codex — /goal survives compact resume context", () => {
     rmSync(fakeProject, { recursive: true, force: true });
   });
 
+  test("refreshes bounded output guidance for an interactive turn and ignores synthetic notifications", () => {
+    const baseInput = { session_id: "interactive-output", cwd: fakeProject };
+    const interactive = runHook(CODEX_USER_PROMPT_PATH, { ...baseInput, prompt: "run the test suite" }, env);
+    expect(interactive.status).toBe(0);
+    const { additionalContext } = JSON.parse(interactive.stdout).hookSpecificOutput;
+    expect(Buffer.byteLength(additionalContext)).toBeLessThan(400);
+    expect(additionalContext).toContain("context-mode capture -- COMMAND");
+    expect(additionalContext).toContain("context-mode scope");
+    expect(additionalContext).not.toContain("run the test suite");
+
+    const synthetic = runHook(CODEX_USER_PROMPT_PATH, { ...baseInput, prompt: "<task-notification>" }, env);
+    expect(JSON.parse(synthetic.stdout).hookSpecificOutput.additionalContext).toBe("");
+  });
+
   test("restores a Codex slash /goal directive after PreCompact", () => {
     const sessionId = "codex-goal-compact-session";
     const objective = "keep codex slash goal alive through compact";
@@ -99,6 +113,7 @@ describe("hooks/codex — /goal survives compact resume context", () => {
 
     const parsed = JSON.parse(resumeResult.stdout);
     const additionalContext = parsed.hookSpecificOutput.additionalContext as string;
+    expect(additionalContext).toContain("context-mode capture -- COMMAND");
     expect(additionalContext).toContain("<session_goal>");
     expect(additionalContext).toContain(objective);
     expect(additionalContext.indexOf("<session_goal>")).toBeLessThan(

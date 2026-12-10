@@ -40,6 +40,15 @@ source discovery and large or uncertain evidence by intent below.
    within already authorized runtime scope; source edits and Org mutations
    remain native operations.
 
+Run noisy foreground builds, tests, and diagnostics with native
+`context-mode capture -- COMMAND [ARG...]`. Standalone sessions pass
+`--workspace ABS` before `--`. The command runs in the current directory and
+returns its exit status and private log location without printing the log.
+Use `ctx_execute_file` to analyze the log. A diagnostic byte offset, when
+present, is a starting point for inspection. Keep background and
+interactive work on the native process tools. When the CLI lacks capture,
+redirect both streams to an owned log and keep the original exit status.
+
 ## Session scratch
 
 Allocate one working directory per task with `context-mode task-dir`; use the

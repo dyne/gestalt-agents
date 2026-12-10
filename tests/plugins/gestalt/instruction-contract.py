@@ -191,15 +191,19 @@ def main():
         pass
     else:
         raise AssertionError("scenario contract accepted reversed lease action")
-    damaged = dict(documents)
-    damaged["supervision"] = documents["supervision"].replace(
-        "No repeated\nhealth/list/status loops", "Create repeated\nhealth/list/status loops")
-    try:
-        check_scenarios(damaged)
-    except AssertionError:
-        pass
-    else:
-        raise AssertionError("scenario contract accepted a running-worker polling loop")
+    for pattern, replacement in (
+        (r"No repeated\s+health/list/status loops", "Create repeated health/list/status loops"),
+        (r"before the first agent or process poll", "after three agent or process polls"),
+    ):
+        damaged = dict(documents)
+        damaged["supervision"], count = re.subn(pattern, replacement, documents["supervision"])
+        assert count == 1, "running-worker polling mutation did not match"
+        try:
+            check_scenarios(damaged)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("scenario contract accepted a running-worker polling loop")
     damaged = dict(documents)
     damaged["policy"] = documents["policy"].replace("Never inherit Astra", "Inherit Astra")
     try:

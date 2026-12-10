@@ -15,6 +15,12 @@ and contents while excluding generated dependencies and build artifacts.
 
 ## Downstream changes
 
+- Captures native foreground command output in private workspace scratch,
+  returning the original exit status, log path, and a bounded diagnostic
+  locator. Codex refreshes the routing reminder on interactive prompts and
+  compaction recovery. Adds read-only checkout and CMake scope discovery for
+  Git, Serena query paths, compilation databases, and CTest.
+
 - Routes managed executor scripts, fetched data and temporary databases to
   workspace session storage. Adds `context-mode task-dir` for isolated task
   files and checkouts. Codex session and child reminders direct agents to remove

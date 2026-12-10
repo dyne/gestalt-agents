@@ -60,6 +60,30 @@ workspace to a plugin MCP child, while the native launcher inherits the Codex
 process workspace and completes the MCP handshake. Do not add duplicate MCP or
 hook configuration manually; rerun setup to reconcile it.
 
+## Native command evidence and source scope
+
+Run capture in the usual working directory for a noisy foreground command.
+
+```sh
+context-mode capture -- ctest --test-dir "$build" --output-on-failure
+```
+
+In a standalone session use `capture --workspace /absolute/workspace --`.
+The command forwards the child exit status and prints one JSON record with
+the private log path, byte count and optional diagnostic byte offset. Both
+streams go to the log. Inspect it with `ctx_execute_file` and return the
+relevant findings. Continue using the native process tools for interactive
+and background commands.
+
+`context-mode scope [--workspace ABS] [--build DIR] [SOURCE]` reports the
+Git checkout and Serena query paths for the source path or current directory.
+It checks the checkout root and its conventional `build/` directory, or
+the explicit build directory, for a CMake cache that belongs to the source.
+Use `--build` for another build location or when multiple candidates match.
+The result includes the compilation database and CTest directory when present.
+Discovery reads existing build files. Verify that the reported compilation
+database covers the source files used in a C++ query.
+
 ## Source maps
 
 `ctx_source_map` saves source navigation in the existing workspace content
