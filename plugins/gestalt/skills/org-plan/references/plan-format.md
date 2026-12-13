@@ -31,6 +31,8 @@ Include these metadata fields in each new plan.
 #+DATE:
 #+KEYWORDS:
 #+MODEL_POLICY_VERSION: 1
+#+TERMINAL_REVIEW_MODEL: sol
+#+TERMINAL_REVIEW_REASONING_EFFORT: medium
 ```
 
 Use execution-order headings. L1 headings use `*`; L2 headings use `**`. Every
@@ -84,9 +86,7 @@ Partition L1s into cohesive reviewable use cases sized for one fresh executor.
 Include starting context, dependencies on prior L1s, expected prior outputs,
 allowed scope, invariants, required tests, and acceptance criteria.
 
-Choose the class and effort for each L1 individually. During authoring, run
-`org-plan validate PLAN --authored` to check the class selections. Existing
-unversioned plans and exact-ID plans remain readable for supervision.
+Validate new plans with `org-plan validate PLAN --authored`.
 
 ## Model choices and assurance
 

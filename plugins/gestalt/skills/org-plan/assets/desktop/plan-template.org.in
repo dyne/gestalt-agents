@@ -3,6 +3,8 @@
 #+DATE: 2026-10-25
 #+KEYWORDS: checkout retry reliability
 #+MODEL_POLICY_VERSION: 1
+#+TERMINAL_REVIEW_MODEL: sol
+#+TERMINAL_REVIEW_REASONING_EFFORT: medium
 
 Scope: Retry transient checkout failures without creating duplicate orders.
 Exclusions: Payment-provider migration and unrelated checkout UI redesign.
