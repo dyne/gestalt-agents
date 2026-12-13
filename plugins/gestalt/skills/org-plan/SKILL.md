@@ -5,17 +5,9 @@ description: Create or execute durable Org plans when explicitly requested or wh
 
 # Org Plan
 
-Prefer the simplest viable design. Make every milestone precise enough for a
-fresh lesser-reasoning executor to complete from the plan and repository alone.
-
-The root supervisor has the final model and reasoning-effort choice for each L1,
-within the user's constraints and actual runtime support. Explicit L1 choices
-override configured executor defaults. Use the supported `default` agent route
-with explicit settings and executor duties when a named role has conflicting
-pins; the configured role is a last fallback, never a model-selection mandate.
-Record and validate changed choices before the next safe executor turn. This
-does not authorize scope changes, additional writers, permission escalation or
-resuming a stopped plan.
+Write each L1 for a fresh executor. Use `org-plan role-settings` to record
+the executor and terminal reviewer choices when authoring. At dispatch use
+the [model selection contract](references/model-selection.md).
 
 ## Route planning work
 

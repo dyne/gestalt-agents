@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { validModelId, validReasoningEffort, isRuntimeModelCatalog, validEffortNecessity } from "./org-plan-model-policy.mjs";
+import { resolvePolicyModel, validModelId, validReasoningEffort, isRuntimeModelCatalog, validEffortNecessity } from "./org-plan-model-policy.mjs";
 
 // Limits include JSON escaping, so attacker-sized metadata never becomes a
 // model-visible diagnostic dump. Unknown/malformed evidence is reported as null.
@@ -69,7 +69,7 @@ export function assessExecutorSettings({ binding, policy, catalog, runtime } = {
   if (report.l1.id === null || report.l1.position === null ||
       Object.values(report.child).some((value) => value === null)) return blocked("BINDING_UNKNOWN");
   if (!isRuntimeModelCatalog(catalog) || report.catalog.currentRevision === null) return blocked("CATALOG_UNKNOWN");
-  const available = catalog.models.find((entry) => entry.id === policy.model);
+  const available = resolvePolicyModel(policy.model, catalog.models);
   if (!available) return blocked("MODEL_UNAVAILABLE");
   if (!available.reasoningEfforts.includes(policy.reasoningEffort)) return blocked("EFFORT_UNSUPPORTED");
   if (!authoritative) return blocked("RUNTIME_UNKNOWN");
@@ -82,7 +82,7 @@ export function assessExecutorSettings({ binding, policy, catalog, runtime } = {
   if (report.effective.model === null) return blocked("EFFECTIVE_MODEL_UNKNOWN");
   if (!validModelId(runtime.model)) return blocked("MODEL_PROHIBITED");
   if (report.effective.reasoningEffort === null) return blocked("EFFECTIVE_EFFORT_UNKNOWN");
-  if (runtime.model !== policy.model) return blocked("MODEL_MISMATCH");
+  if (runtime.model !== available.id) return blocked("MODEL_MISMATCH");
   if (runtime.reasoningEffort !== policy.reasoningEffort) return blocked("EFFORT_MISMATCH");
   if (report.observedAt === null) return blocked("OBSERVATION_UNKNOWN");
   return { ...report, admitted: true, code: "MATCH", action: "Continue the assigned L1 within existing authority and permissions." };

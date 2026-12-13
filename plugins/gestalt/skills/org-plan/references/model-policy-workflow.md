@@ -1,39 +1,17 @@
 # Model policy through handoff and recovery
 
-Read for versioned policy authoring, assignments, follow-ups, recovery and
-review. Before dispatch also read the [launch contract](executor-launch.md) and
-[effective-settings gate](effective-settings.md). These conditional references
-add v1 policy instructions; legacy common-path byte totals do not measure their
-loaded cost. They never change installed setup or an unrelated/source session.
+For v1 dispatch use the [launch recipe](executor-launch.md) and
+[effective settings gate](effective-settings.md).
 
 ## Authoring and packet
 
-This workflow applies to versioned L1 model choices. Existing v1 plans without
-an assurance keyword use disclosed `configured` compatibility: validate launch
-settings, catalog support, permission inheritance and controller-owned executor
-identity. Missing runtime receipts do not block ordinary supervision. Requested
-settings remain requests; observed configured settings retain their source and
-unknown fields. This is cooperative supervision, not native child pre-spawn
-enforcement. Mobile validates and applies the current L1 settings at automatic
-resume; observed settings remain separate evidence.
+Existing v1 plans without an assurance keyword use disclosed configured compatibility.
+Validate the requested pair, inherited permissions and writer identity. Missing runtime
+receipts do not block ordinary supervision. Explicit runtime-attested assurance remains
+strict: verify its receipt and revision before edits. Do not silently downgrade.
+Requested settings alone do not prove execution; runtimeEnforcement remains false.
 
-An explicit `MODEL_POLICY_ASSURANCE: runtime-attested` remains strict and fails
-clearly when the adapter lacks receipts/revisions. Do not silently downgrade it.
-The Codex 0.164.0 adapter can request launch overrides and read configured thread
-metadata, but has no runtime-issued settings revision/receipt contract.
-`runtimeEnforcement` remains false. Repeated attention resolution or authorization
-cannot supply a missing capability. Preserve manual Off.
-
-The supervisor makes the final model/effort choice for each L1. The
-[rubric](model-selection.md) is advisory; the [schema](model-policy-schema.md)
-records the exact choice and rationale. Runtime-supported choices such as
-`gpt-6.1-terra` / `high` are valid even when setup defaults are Sol/medium.
-There is no repository-maintained model allowlist or mandatory effort ceiling.
-Validate exact IDs and effort support against the authoritative runtime catalog.
-For existing-policy execution, use the pre-child `executorLaunch` health result
-as described in the rubric. Missing child `modelPolicy.catalogRevision` does not
-block configured selection, and a server-issued catalog revision is not required.
-Authoring a plan never authorizes execution.
+Use the [model selection contract](model-selection.md) to record and resolve both roles.
 
 Keep one policy packet with the assignment and continuity evidence:
 
@@ -50,13 +28,9 @@ Admission: {validated launch recipe, controller child binding/epoch, observed
             when runtime-attested}, preserving every unavailable field as unknown.
 ```
 
-Use exact full values, not inferred Effort prose or model-tier defaults. When
-values exceed the routine report budget, use an authorized complete packet
-reference with digest/size and require the recipient to read it before edits.
-A bounded describe excerpt is navigation, not the full rationale or exception.
-The execution-policy digest binds settings/necessity; it does not replace a
-complete packet/reference for rationale, fallback or trigger. Full assignments
-still include all existing scope, optional skills, startup, authority and gates.
+For lengthy handoffs, provide the complete packet reference with digest/size
+and require the recipient to read it before edits. A bounded describe excerpt
+is navigation, not the full rationale. Preserve scope, skills and gates.
 
 ## Continuation decisions
 
@@ -82,19 +56,9 @@ no automatic agent replacement, task split or new progress approval is added.
 
 ## Effort decisions
 
-Medium is a cost-conscious recommendation, not a restriction on the supervisor.
-The supervisor may choose any effort supported for the exact model by the
-runtime. Record a concrete rationale; no separate exception or human approval
-is required just to select high or another supported effort. Existing detailed
-necessity packets remain supported and are validated when supplied.
-
-Change only affected work, preserving one writer, explicit user constraints,
-permissions and current catalog/effective checks. Update the packet and recheck
-settings when the supervisor changes its choice.
-Selection remains a quality hypothesis. All required tests, independent review,
-full L1 gates and failure evidence remain mandatory.
-Prepare opt-in [comparisons](model-comparison.md) separately; never spend live
-model quota without explicit authorization.
+Use any effort supported by the selected model. Preserve optional necessity
+evidence when supplied. A higher effort alone needs no additional approval.
+Model [comparisons](model-comparison.md) require explicit authorization.
 
 ## Supervisor and terminal reviewer
 
@@ -104,14 +68,5 @@ Root review checks the exact current packet, assurance and requested/observed
 evidence. Unsupported necessity or observed mismatches require correction.
 Unknown settings do not imply attestation or prevent configured-mode review.
 
-After all L1s are REVIEWED and no writer remains, launch `final_review` with
-`agent_type=default`, `fork_turns=none`, explicit `model=gpt-6.1-sol` and
-`reasoning_effort=medium`. Never inherit Astra, even from an Astra supervisor.
-Validate availability/effort and the reviewer's explicit launch recipe before
-review. Apply the plan's assurance: strict requires effective evidence; configured
-retains unknown observations without blocking. Keep terminal identity distinct
-from L1 executor bindings. No supported non-Astra launch means a preflight
-limitation, never silent inheritance or a live profile rewrite. Any authorized
-effort exception still requires concrete necessity and a return condition.
-Preserve terminal duties, permissions, sole-writer P0/P1 correction authority,
-independent acceptance and final gates from the supervision reference.
+Use the [terminal review procedure](supervised-execution.md#terminal-whole-branch-review)
+for the independent final reviewer. Keep its identity separate from L1 bindings.
