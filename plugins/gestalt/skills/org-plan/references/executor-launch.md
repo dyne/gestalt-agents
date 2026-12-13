@@ -1,10 +1,7 @@
 # Executor duties and model configuration
 
-Use before launching a versioned L1. Executor duties belong to its assignment
-and canonical supervision reference; a fixed model pin is a separate runtime
-setting. Pass the author's class policy and current normalized runtime catalog
-to the launch helper. It resolves the latest release and emits the exact ID.
-Previously authored exact-ID policies keep their explicit pin.
+For a versioned L1, pass its policy and current runtime catalog to the launch helper.
+Use the resolved ID and effort in the executor assignment.
 
 ## Supported default-agent recipe
 

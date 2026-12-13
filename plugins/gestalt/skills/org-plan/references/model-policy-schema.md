@@ -18,13 +18,17 @@ and remains blocked on adapters without it. Never downgrade that explicit mode
 without user authorization. Unknown, duplicate, misplaced or unversioned assurance
 declarations fail validation. Assurance is never an L1/L2 drawer property.
 
+New plans record the terminal reviewer in the header as
+`#+TERMINAL_REVIEW_MODEL: MODEL` and `#+TERMINAL_REVIEW_REASONING_EFFORT: EFFORT`.
+Both fields must occur together before the first heading. Older plans can omit both.
+
 Every v1 L1 drawer requires these properties exactly once:
 
 | Property | Contract |
 | --- | --- |
-| `MODEL` | Author-selected class: `luna`, `terra`, `sol` or `astra`. Previously authored exact IDs keep their original meaning. |
+| `MODEL` | Exact runtime model ID or release class (`luna`, `terra`, `sol`, `astra`). |
 | `REASONING_EFFORT` | Author-selected effort supported by that model's runtime catalog; bounded to 24 lowercase identifier characters |
-| `MODEL_RATIONALE` | Concrete author selection rationale; rubric scores are advisory |
+| `MODEL_RATIONALE` | Reason for the recorded selection |
 | `MODEL_FALLBACKS` | `none`, or ordered distinct model classes separated by single spaces; exclude selected model |
 | `MODEL_ESCALATION_TRIGGER` | Observable evidence prompting reassessment; never automatic upgrade authority |
 
@@ -42,7 +46,7 @@ Partial packets are rejected; medium still carries no higher-effort exception
 properties. A supervisor's high/other effort choice needs no exception packet.
 Model/effort syntax validation is not runtime availability validation: dispatch
 still requires the exact catalog entry and supported effort. See the advisory
-[selection rubric](model-selection.md).
+[model selection contract](model-selection.md).
 
 Describe/next expose a bounded policy summary with exact model, effort, version,
 fallback IDs, exception flag, and UTF-8-safe excerpts of rationale (160 bytes)

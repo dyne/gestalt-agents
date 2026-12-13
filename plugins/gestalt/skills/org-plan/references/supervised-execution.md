@@ -26,11 +26,9 @@ root (depth 0, org-plan-reviewer, read-only)
 - Executors report only to the root.
 - After executors terminate, one fresh terminal reviewer audits the whole branch;
   it writes only P0/P1 fixes under the terminal procedure below.
-- Use the plan author's L1 class and effort. Resolve the latest release of the
-  class from the owning runtime at dispatch. Preserve legacy exact-ID policies.
-  Prefer `agent_type=default`, `fork_turns=none` and explicit settings plus the
-  executor duties; a fixed named role cannot override the supervisor's choice.
-  Before v1 dispatch, read the [policy handoff contract](model-policy-workflow.md).
+- Resolve the L1 with the [model selection contract](model-selection.md).
+  Prefer `agent_type=default`, `fork_turns=none` and explicit settings plus executor duties.
+  For v1 dispatch apply the [policy handoff contract](model-policy-workflow.md).
 - Codex V1 agent depth defaults to one, which permits this direct spawn. Stop
   when direct spawning is unavailable; do not edit user configuration.
 
@@ -303,11 +301,8 @@ After every L1 is DONE and REVIEWED, terminate the last executor and confirm
 no writer remains. Before acceptance:
 
 1. Spawn a fresh depth-one subagent with `fork_turns=none`, `agent_type=default`,
-   `task_name=final_review`, the latest catalog release of `sol`, `reasoning_effort=medium`.
-   Verify catalog and explicit launch settings under the plan's assurance mode;
-   strict requires effective evidence, while configured retains unknown fields.
-   Never inherit Astra or select the pinned
-   `org-plan-reviewer` role.
+   `task_name=final_review`, using `org-plan role-settings PLAN --terminal`.
+   Validate the pair against the runtime catalog and apply the plan's assurance.
 2. Assign terminal-reviewer duties and supply the skill/reference paths,
    Org Plan goal, implemented L1/L2 outcomes, branch base and HEAD,
    milestone commits, tests, tradeoffs, and exact read-only plan path.

@@ -5,17 +5,9 @@ description: Create or execute durable Org plans when explicitly requested or wh
 
 # Org Plan
 
-Write each L1 for a fresh executor. At authoring time choose its model class
-(`luna`, `terra`, `sol`, or `astra`), reasoning effort and rationale using the
-[selection rubric](references/model-selection.md). Start from `sol` / `medium`
-for general implementation. Record the choice in the L1 property drawer.
-
-At launch the root resolves the authored class to the latest available release
-in the owning runtime catalog and validates its effort. Use explicit settings
-and executor duties on the supported `default` agent route. Reassess the choice
-when its recorded trigger occurs, within the user's constraints. Record any
-change before the next safe executor turn. Preserve existing plan scope and
-one-writer ownership.
+Write each L1 for a fresh executor. Use `org-plan role-settings` to record
+the executor and terminal reviewer choices when authoring. At dispatch use
+the [model selection contract](references/model-selection.md).
 
 ## Route planning work
 

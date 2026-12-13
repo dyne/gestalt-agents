@@ -95,7 +95,7 @@ def check_profiles(directory):
         assert text.count("gestalt_org_plan_attention") == 1
         if role == "reviewer":
             assert profile["sandbox_mode"] == "read-only"
-            assert "latest available sol model, reasoning_effort=medium; never inherit Astra" in text
+            assert "org-plan role-settings PLAN --terminal" in text
             for rule in ("Your roster name is l0", "durable Mobile replacement authorization",
                          "before milestone or roster recovery", "preserves explicit manual Off",
                          "failed/result-less calls require same-turn supervision",
@@ -205,13 +205,13 @@ def main():
         else:
             raise AssertionError("scenario contract accepted a running-worker polling loop")
     damaged = dict(documents)
-    damaged["policy"] = documents["policy"].replace("Never inherit Astra", "Inherit Astra")
+    damaged["selection"] = documents["selection"].replace("explicit pair", "inherited settings")
     try:
         check_scenarios(damaged)
     except AssertionError:
         pass
     else:
-        raise AssertionError("scenario contract accepted inherited Astra")
+        raise AssertionError("scenario contract lost plan precedence")
     for replacement in ("Use a tool-call quota and blanket grep ban", "Require Serena for every source search"):
         damaged = dict(documents)
         damaged["routing"] = re.sub(r"For broad or repeated source discovery.*?unchanged readiness probes\.",

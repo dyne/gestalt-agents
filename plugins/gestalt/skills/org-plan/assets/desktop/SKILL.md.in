@@ -84,13 +84,11 @@ assumptions, exclusions, and unresolved prerequisites before the first heading.
   `:END:`. Give every heading a globally unique kebab-case `:ID:`.
 - Each L1 has exactly one nonempty `:SKILLS:` and `:REVIEW_STATUS: UNREVIEWED`.
   L2 drawers contain only `:ID:`; skills and review status belong to L1.
-- Choose a model class and reasoning effort for each L1 while drafting. Use
-  `luna` for mechanical, well-tested work, `terra` for visual or computer-use
-  work, `sol` for general implementation, and `astra` for ambiguous high-risk
-  decisions. Record `:MODEL:`, `:REASONING_EFFORT:`, `:MODEL_RATIONALE:`,
-  `:MODEL_FALLBACKS:` (ordered classes or `none`), and a concrete
-  `:MODEL_ESCALATION_TRIGGER:`. The runtime resolves the newest available
-  release in the selected class. Start with medium effort. Record the reason when choosing another effort.
+- Read `org-plan role-settings` or the hand-edited Gestalt role defaults when
+  available. Record the executor model and effort in each L1 with its rationale,
+  fallbacks and trigger. Record the independent terminal pair in the header
+  (`TERMINAL_REVIEW_MODEL` and `TERMINAL_REVIEW_REASONING_EFFORT`).
+  Use explicit user choices first, then the role defaults, then sol / medium.
 - Each L1 body has nonempty `- Effort ::`, `- Goal ::`, and `- Notes ::` fields.
 - Each L2 body has nonempty `- Why ::`, `- Change ::`, `- Tests ::`, and
   `- Done when ::` fields. Use continuation lines for detailed instructions.

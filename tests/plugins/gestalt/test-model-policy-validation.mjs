@@ -68,17 +68,32 @@ try {
     mutate(path, "l1", "simple", "WIP", { consumerAttached: true, consumerCapabilities: ["l1-model-policy-v1"] });
     assert.equal(readPlan(path).items[0].state, "WIP");
   });
-  check("authoring requires classes while execution accepts older plans", () => {
-    const classPlan = header() + l1("simple", "TODO", "UNREVIEWED", "sol");
-    const cases = [
-      header() + l1(),
-      classPlan.replace(":MODEL_FALLBACKS: none", ":MODEL_FALLBACKS: gpt-8-luna"),
-      header(null) + l1("simple", "TODO", "UNREVIEWED", "sol", null),
-    ];
-    for (const source of cases) {
-      writeFileSync(path, source);
-      assert.equal(spawnSync(helper, ["validate", path]).status, 0);
-      assert.notEqual(spawnSync(helper, ["validate", path, "--authored"]).status, 0);
+  check("exact catalog IDs and classes can be authored; legacy plans remain executable", () => {
+    for (const id of ["sol", "gpt-6-luna", "other-model"]) {
+      writeFileSync(path, header() + l1("simple", "TODO", "UNREVIEWED", id));
+      assert.equal(spawnSync(helper, ["validate", path, "--authored"]).status, 0);
+    }
+    writeFileSync(path, header(null) + l1("simple", "TODO", "UNREVIEWED", "sol", null));
+    assert.equal(spawnSync(helper, ["validate", path]).status, 0);
+    assert.notEqual(spawnSync(helper, ["validate", path, "--authored"]).status, 0);
+  });
+  check("role settings prefer the plan then hand-edited defaults for the selected role", () => {
+    const run = (...args) => spawnSync(helper, ["role-settings", ...args], {encoding:"utf8", env:{...process.env,GESTALT_HOME:directory}});
+    const file = join(directory, "org-plan-models.json");
+    const defaults = { executor:{model:"custom-model",reasoningEffort:"low"}, terminalReview:{model:"another-model",reasoningEffort:"high"} };
+    assert.deepEqual(JSON.parse(run().stdout).executor, {model:"sol",reasoningEffort:"medium"});
+    writeFileSync(file, JSON.stringify(defaults));
+    writeFileSync(path, header(null) + l1("simple","TODO","UNREVIEWED","sol",null));
+    assert.deepEqual(JSON.parse(run(path, "simple").stdout),defaults.executor);
+    assert.deepEqual(JSON.parse(run(path, "--terminal").stdout),defaults.terminalReview);
+    const review = "#+TERMINAL_REVIEW_MODEL: final-model\n#+TERMINAL_REVIEW_REASONING_EFFORT: low\n";
+    writeFileSync(path, header()+review+l1());
+    writeFileSync(file, "{");
+    assert.deepEqual(JSON.parse(run(path, "simple").stdout), {model:"gpt-6-luna",reasoningEffort:"medium"});
+    assert.deepEqual(JSON.parse(run(path, "--terminal").stdout), {model:"final-model",reasoningEffort:"low"});
+    for (const source of [header()+review+review+l1(), header()+"#+TERMINAL_REVIEW_MODEL: solo\n"+l1(),header()+l1()+review]) {
+      writeFileSync(path,source);
+      assert.notEqual(run(path, "--terminal").status,0);
     }
   });
   check("package exposes schema/local contracts without claiming runtime enforcement", () => {

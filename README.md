@@ -21,7 +21,7 @@ This methodology is based on Emacs org-mode and concepts by Ludwig Wittgenstein
 This method optimizes on token usage and quality of code by leveraging
 org-mode as planning format and context-mode as token saving memory
 system. It adopts a light multi-agent setup to keep the workflow and
-avoid stall. The author chooses each L1 model class and effort through the [policy handoff contract](plugins/gestalt/skills/org-plan/references/model-policy-workflow.md):
+avoid stall. The author records each L1 model and effort using the [policy handoff contract](plugins/gestalt/skills/org-plan/references/model-policy-workflow.md):
 
 ```text
 root (depth 0, org-plan-reviewer, read-only)
@@ -38,10 +38,19 @@ conversational context. The root gives brief user-facing updates such as
 `L1 2/5 — Validate release metadata: in review`.
 
 After all L1s are REVIEWED and their executors have closed, the root launches
-one fresh default subagent with the latest `sol` release at `medium` effort for a
-terminal whole-branch review, validating catalog/effective settings and never
-inheriting Astra. That agent
+one fresh default subagent with the terminal review model and thinking depth. That agent
 fixes any P0/P1 findings as the sole writer before final acceptance.
+
+Set role defaults in Mobile Configuration or edit `~/.gestalt/org-plan-models.json`
+(under `GESTALT_HOME` when set). Use catalog model IDs and supported thinking depths.
+For example:
+
+```json
+{"executor":{"model":"gpt-6.2-sol","reasoningEffort":"medium"},"terminalReview":{"model":"gpt-6.2-astra","reasoningEffort":"high"}}
+```
+
+`org-plan role-settings` shows defaults. With `PLAN L1_ID` or `PLAN --terminal`
+it shows the plan's explicit pair, falling back to the corresponding default.
 
 Supervision is completion-driven. An executor owns its entire L1 but returns a
 concise evidence report whenever an L2 reaches DONE. In checkpoint-capable

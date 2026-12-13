@@ -1,5 +1,8 @@
 #!/usr/bin/env node
-import { modelClasses } from "./org-plan-model-policy.mjs";
+import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { validModelId, validReasoningEffort } from "./org-plan-model-policy.mjs";
 import {
   describe,
   measure,
@@ -15,6 +18,7 @@ import {
 
 const COMMANDS = [
   "validate",
+  "role-settings",
   "next",
   "summary",
   "status",
@@ -32,6 +36,7 @@ const COMMANDS = [
   "prepare-supervision",
 ];
 const HELP = {
+  "role-settings": "usage: org-plan role-settings [PLAN {L1_ID|--terminal}]",
   validate: "usage: org-plan validate PLAN [--authored]",
   next: "usage: org-plan next PLAN {l1|l2|review}",
   summary: "usage: org-plan summary PLAN",
@@ -138,16 +143,42 @@ function publishSignal(command, args) {
   console.log(`signal=${outcome} plan=${readPlan(args[0]).path} reason=${reason}`);
 }
 
+function roleDefaults() {
+  const path = join(process.env.GESTALT_HOME || join(homedir(), ".gestalt"), "org-plan-models.json");
+  let saved = {};
+  try { saved = JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, "")); }
+  catch (error) { if (error.code !== "ENOENT") throw error; }
+  const builtin = { model: "sol", reasoningEffort: "medium" };
+  const roles = { executor: builtin, terminalReview: builtin };
+  if (!saved || typeof saved !== "object" || Array.isArray(saved)) throw new Error("Invalid " + path);
+  for (const [role, pair] of Object.entries(saved)) {
+    if (!Object.hasOwn(roles, role) || !validModelId(pair?.model) || !validReasoningEffort(pair?.reasoningEffort) ||
+        Object.keys(pair).some(key => key !== "model" && key !== "reasoningEffort")) throw new Error("Invalid role settings in " + path);
+    roles[role] = pair;
+  }
+  return roles;
+}
+
+function roleSettings(args) {
+  if (!args.length) return roleDefaults();
+  if (args.length !== 2) usage();
+  const plan = readPlan(args[0]);
+  if (args[1] === "--terminal") return plan.terminalReview ?? roleDefaults().terminalReview;
+  const item = plan.items.find(item => item.level === 1 && item.id === args[1]);
+  if (!item) throw new Error("Unknown L1 ID");
+  if (!item.modelPolicy) return roleDefaults().executor;
+  return { model: item.modelPolicy.model, reasoningEffort: item.modelPolicy.reasoningEffort };
+}
+
 function run(command, args) {
   if (command === "validate") {
     const authored = args[1] === "--authored";
     if (args.length !== (authored ? 2 : 1)) usage();
     const plan = readPlan(args[0]);
-    if (authored && (plan.modelPolicyVersion !== 1 || plan.items.some(item =>
-      item.level === 1 && (!modelClasses.includes(item.modelPolicy?.model) ||
-        item.modelPolicy.allowedFallbacks.some(model => !modelClasses.includes(model)))))) {
-      throw new Error("New plans require an author-selected model class and policy on every L1");
-    }
+    if (authored && plan.modelPolicyVersion !== 1)
+      throw new Error("New plans require a model policy on every L1");
+  } else if (command === "role-settings") {
+    console.log(JSON.stringify(roleSettings(args)));
   } else if (command === "next") {
     if (args.length !== 2) usage();
     const item = next(readPlan(args[0]), args[1]);
