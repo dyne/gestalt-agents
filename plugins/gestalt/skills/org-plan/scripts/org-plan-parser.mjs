@@ -1,3 +1,4 @@
+import { validModelId, validReasoningEffort } from "./org-plan-model-policy.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fail, resolvePlanPath } from "./org-plan-files.mjs";
@@ -209,6 +210,22 @@ function validateLifecycle(items) {
   }
 }
 
+// A terminal review is independent of every L1. Read the pair atomically.
+function terminalReviewSettings(lines, firstHeading) {
+  const keys = ["TERMINAL_REVIEW_MODEL", "TERMINAL_REVIEW_REASONING_EFFORT"];
+  const values = keys.map(key => {
+    const matches = lines.flatMap((line, index) =>
+      line.toUpperCase().startsWith("#+" + key + ":") ? [{ line, index }] : []);
+    if (!matches.length) return undefined;
+    if (matches.length !== 1 || matches[0].index >= firstHeading) fail("Invalid " + key);
+    return matches[0].line.slice(key.length + 3).trim();
+  });
+  const [model, reasoningEffort] = values;
+  if (values.every(value => value === undefined)) return null;
+  if (!validModelId(model) || !validReasoningEffort(reasoningEffort)) fail("Invalid terminal review model/effort pair");
+  return { model, reasoningEffort };
+}
+
 export function parsePlan(text) {
   // Parse logical lines while retaining the source convention for mutations.
   // Fingerprints continue to describe the exact original bytes.
@@ -247,7 +264,7 @@ export function parsePlan(text) {
     item.modelPolicy = parseModelPolicy(item, modelPolicyVersion);
   }
   validateLifecycle(items);
-  return { text, lines, lineEnding, items, modelPolicyVersion, modelPolicyAssurance, fingerprint: fingerprint(text) };
+  return { text, lines, lineEnding, items, terminalReview: terminalReviewSettings(lines, items[0].line), modelPolicyVersion, modelPolicyAssurance, fingerprint: fingerprint(text) };
 }
 
 export function readPlan(path) {
