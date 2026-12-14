@@ -37,11 +37,17 @@ export async function prepareProfiles(command, args = [], {
     const profile = { ...PROFILE_DEFAULTS[supervision ? `org-plan-${role}` : "standalone-executor"] };
     const prefix = supervision ? `${role}-` : "";
     profile.name = options[`${prefix}profile-name`] ?? profile.name;
-    profile.model = options[`${prefix}model`] ?? profile.model;
-    profile.model_reasoning_effort = options[`${prefix}reasoning-effort`] ?? profile.model_reasoning_effort;
+    const model = options[`${prefix}model`];
+    const effort = options[`${prefix}reasoning-effort`] ?? (role === "reviewer" ? "medium" : undefined);
     if (!/^[a-z0-9][a-z0-9-]*$/.test(profile.name)) invalid(`invalid profile name: ${profile.name}`);
-    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(profile.model)) invalid(`invalid model: ${profile.model}`);
-    if (!["medium", "high", "xhigh"].includes(profile.model_reasoning_effort)) invalid(`invalid reasoning effort: ${profile.model_reasoning_effort}`);
+    if (model !== undefined) {
+      if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(model)) invalid(`invalid model: ${model}`);
+      profile.model = model;
+    }
+    if (effort !== undefined) {
+      if (!["medium", "high", "xhigh"].includes(effort)) invalid(`invalid reasoning effort: ${effort}`);
+      profile.model_reasoning_effort = effort;
+    }
     return profile;
   });
   if (new Set(selected.map((profile) => profile.name)).size !== selected.length) invalid("profile names must be distinct");
@@ -99,6 +105,6 @@ export async function prepareProfiles(command, args = [], {
   // separators and explicit aliases. Writes use the validated physical root.
   const field = (index) => encoded(`${displayDir}${sep}${selected[index].name}.toml`);
   return supervision
-    ? `root_reviewer=${selected[0].name} root_reviewer_model=${selected[0].model} root_reviewer_profile=${field(0)} executor=${selected[1].name} executor_model=${selected[1].model} executor_profile=${field(1)}`
-    : `executor=${selected[0].name} model=${selected[0].model} profile=${field(0)}`;
+    ? `root_reviewer=${selected[0].name} root_reviewer_model=${selected[0].model ?? ""} root_reviewer_profile=${field(0)} executor=${selected[1].name} executor_model=${selected[1].model ?? ""} executor_profile=${field(1)}`
+    : `executor=${selected[0].name} model=${selected[0].model ?? ""} profile=${field(0)}`;
 }
