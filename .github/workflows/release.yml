@@ -19,8 +19,11 @@ jobs:
   test:
     uses: ./.github/workflows/test.yml
 
+  native:
+    uses: ./.github/workflows/native-setup.yml
+
   release:
-    needs: test
+    needs: [test, native]
     runs-on: ubuntu-latest
     permissions:
       contents: write

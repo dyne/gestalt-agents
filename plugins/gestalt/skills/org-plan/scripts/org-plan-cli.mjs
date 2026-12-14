@@ -15,6 +15,7 @@ import {
   suspendReopen,
   resume,
 } from "./org-plan-core.mjs";
+import { prepareProfiles, PROFILE_HELP } from "./org-plan-profiles.mjs";
 
 const COMMANDS = [
   "validate",
@@ -36,6 +37,7 @@ const COMMANDS = [
   "prepare-supervision",
 ];
 const HELP = {
+  ...PROFILE_HELP,
   "role-settings": "usage: org-plan role-settings [PLAN {L1_ID|--terminal}]",
   validate: "usage: org-plan validate PLAN [--authored]",
   next: "usage: org-plan next PLAN {l1|l2|review}",
@@ -170,8 +172,10 @@ function roleSettings(args) {
   return { model: item.modelPolicy.model, reasoningEffort: item.modelPolicy.reasoningEffort };
 }
 
-function run(command, args) {
-  if (command === "validate") {
+async function run(command, args) {
+  if (Object.hasOwn(PROFILE_HELP, command)) {
+    console.log(await prepareProfiles(command, args));
+  } else if (command === "validate") {
     const authored = args[1] === "--authored";
     if (args.length !== (authored ? 2 : 1)) usage();
     const plan = readPlan(args[0]);
@@ -229,17 +233,17 @@ if (command === "--help" || command === "-h") {
   );
   process.exit(0);
 }
-if (args.length === 1 && /^--?help$/.test(args[0])) {
+if (args.length === 1 && /^(?:--?help|-h)$/.test(args[0])) {
   if (!HELP[command]) usage();
   console.log(HELP[command]);
   process.exit(0);
 }
 
 try {
-  run(command, args);
+  await run(command, args);
 } catch (error) {
   console.error(
     `${args[0] ?? "org-plan"}: ${error instanceof Error ? error.message : String(error)}`,
   );
-  process.exit(1);
+  process.exit(error.exitCode ?? 1);
 }
