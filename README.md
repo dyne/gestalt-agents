@@ -42,7 +42,8 @@ one fresh default subagent with the terminal review model and thinking depth. Th
 fixes any P0/P1 findings as the sole writer before final acceptance.
 
 Set role defaults in Mobile Configuration or edit `~/.gestalt/org-plan-models.json`
-(under `GESTALT_HOME` when set). Use catalog model IDs and supported thinking depths.
+(under `GESTALT_HOME` when set). Run `codex debug models` to find model IDs and
+their supported thinking depths.
 For example:
 
 ```json
