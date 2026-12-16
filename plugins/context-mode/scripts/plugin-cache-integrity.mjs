@@ -241,7 +241,7 @@ export function formatPartialInstallReport({ pluginRoot, missing }) {
     `  pluginRoot: ${pluginRoot}`,
     "  missing:",
     ...missing.map((m) => `    - ${m}`),
-    "  fix: rm -rf the install dir and re-pull (marketplace) or run `npm install -g context-mode` again.",
+    "  fix: Run Gestalt setup to restore the packaged runtime.",
     "",
   ];
   return lines.join("\n");

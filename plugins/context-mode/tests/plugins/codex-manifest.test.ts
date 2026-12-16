@@ -28,8 +28,30 @@
 import { describe, it, expect } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { spawnSync } from "node:child_process";
 
 const REPO_ROOT = resolve(__dirname, "..", "..");
+
+describe("Gestalt context-mode maintenance", () => {
+  it("keeps the CLI, MCP server and diagnostics independent of the original distribution", () => {
+    for (const file of ["src/cli.ts", "src/server.ts", "scripts/ctx-debug.sh"]) {
+      const code = readFileSync(resolve(REPO_ROOT, file), "utf8");
+      expect(code, file).not.toMatch(/mksglu\/context-mode\.git|registry\.npmjs\.org\/context-mode|npm (?:view|install -g|update -g) context-mode/);
+    }
+  });
+
+  it("redirects direct upgrade requests to Gestalt repair without invoking external tools", () => {
+    const cli = resolve(REPO_ROOT, "cli.bundle.mjs");
+    const result = spawnSync(process.execPath, [cli, "upgrade", "--platform", "codex"], {
+      encoding: "utf8", env: { ...process.env, PATH: "" }, timeout: 10000,
+    });
+    expect(result.error).toBeUndefined();
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("ctx-upgrade");
+    expect(result.stderr).toContain("Gestalt");
+    expect(result.stdout).toBe("");
+  });
+});
 
 function readJson(relPath: string): Record<string, unknown> {
   const raw = readFileSync(resolve(REPO_ROOT, relPath), "utf8");

@@ -92,6 +92,8 @@ describe("production handler response boundary → persistence → analytics", (
     const sid = `registered-${index++}`; vi.stubEnv("CODEX_THREAD_ID", sid); const path = database(sid);
     const tool = boundary.REGISTERED_CTX_TOOLS.find(tool => tool.name === "ctx_upgrade")!;
     const returned = await tool.handler({}); await tool.handler({}); await flush();
+    expect(returned).toMatchObject({ content: [{ type: "text", text: expect.stringContaining("ctx-upgrade") }] });
+    expect(tool.config.description).toContain("Gestalt");
     const { rows, aggregate } = capture(path, sid);
     expect(rows).toHaveLength(2); // Identical responses are two actual calls.
     expect(rows[0].captureId).not.toBe(rows[1].captureId);

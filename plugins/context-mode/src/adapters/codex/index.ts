@@ -626,7 +626,7 @@ export class CodexAdapter extends BaseAdapter implements HookAdapter {
           : deprecatedOnly
             ? `[features].codex_hooks is deprecated; stable hooks use the enabled Codex default`
             : `Stable hooks use the enabled Codex default; no [features].hooks override is required`,
-        ...(disabled ? { fix: "Remove the hooks = false override or run context-mode upgrade" } : {}),
+        ...(disabled ? { fix: "Remove the hooks = false override or run Gestalt setup" } : {}),
       });
     } catch {
       results.push({
@@ -651,7 +651,7 @@ export class CodexAdapter extends BaseAdapter implements HookAdapter {
           ? `context-mode doctor is running from ${pluginHookStatus.configuredRoot}, but Codex plugin manager reports ${pluginHookStatus.runtimeRoot}`
           : `Codex plugin manager reports ${pluginHookStatus.runtimeRoot}`,
         ...(pluginHookStatus.rootMismatch
-          ? { fix: "Restart Codex after upgrade; run context-mode upgrade to keep native user-hook fallback until the plugin root converges" }
+          ? { fix: "Restart Codex after upgrade; run Gestalt setup to keep native user-hook fallback until the plugin root converges" }
           : {}),
       });
     } else if (codexPluginEnabled) {
@@ -668,7 +668,7 @@ export class CodexAdapter extends BaseAdapter implements HookAdapter {
         check: "Codex plugin hooks",
         status: "fail",
         message: `context-mode Codex plugin is enabled, but ${join(expectedRoot, "hooks", "hooks.json")} is missing`,
-        fix: "Reinstall or upgrade the context-mode Codex plugin",
+        fix: "Rerun Gestalt setup to repair the context-mode Codex plugin",
       });
     }
     if (codexPluginEnabled && hasStandaloneContextModeMcp(settingsRaw)) {
@@ -676,7 +676,7 @@ export class CodexAdapter extends BaseAdapter implements HookAdapter {
         check: "Standalone MCP duplicate",
         status: "warn",
         message: "[mcp_servers.context-mode] is still registered while context-mode@context-mode is enabled; Codex may start both plugin and standalone MCP surfaces",
-        fix: "context-mode upgrade (removes the standalone Codex MCP registration when the plugin owns context-mode)",
+        fix: "Rerun Gestalt setup to reconcile the managed MCP registration",
       });
     }
 
@@ -695,7 +695,7 @@ export class CodexAdapter extends BaseAdapter implements HookAdapter {
           check: "Hooks config",
           status: "fail",
           message: `No readable ${this.getHooksPath()} found`,
-          fix: "Copy configs/codex/hooks.json to hooks.json or run context-mode upgrade",
+          fix: "Copy configs/codex/hooks.json to hooks.json or run Gestalt setup",
         }]);
       }
       if (hookConfig.reason === "invalid_json") {
@@ -703,7 +703,7 @@ export class CodexAdapter extends BaseAdapter implements HookAdapter {
           check: "Hooks config",
           status: "fail",
           message: `${this.getHooksPath()} is not valid JSON: ${hookConfig.error}`,
-          fix: "Repair hooks.json so it contains valid JSON, then rerun context-mode upgrade if needed",
+          fix: "Repair hooks.json so it contains valid JSON, then rerun Gestalt setup if needed",
         }]);
       }
 
@@ -711,7 +711,7 @@ export class CodexAdapter extends BaseAdapter implements HookAdapter {
         check: "Hooks config",
         status: "fail",
         message: `Could not read ${this.getHooksPath()}: ${hookConfig.error}`,
-        fix: "Check permissions and file accessibility for hooks.json, then rerun context-mode upgrade if needed",
+        fix: "Check permissions and file accessibility for hooks.json, then rerun Gestalt setup if needed",
       }]);
     }
 
@@ -752,7 +752,7 @@ export class CodexAdapter extends BaseAdapter implements HookAdapter {
     // #603: surface duplicate context-mode entries per hook event. Codex fires
     // every matching entry, so duplicates double the work, can saturate the
     // MCP transport (`Transport closed`), and have been observed to inflate
-    // codex-tui.log into the multi-GB range. `context-mode upgrade` collapses
+    // codex-tui.log into the multi-GB range. `Gestalt setup` collapses
     // them via `upsertManagedHookEntry`, so the fix is one command away.
     const duplicateChecks: DiagnosticResult[] = [];
     for (const hookName of Object.keys(expected)) {
@@ -766,14 +766,14 @@ export class CodexAdapter extends BaseAdapter implements HookAdapter {
           check: `${hookName} duplicates`,
           status: "warn",
           message: `${managedCount} context-mode entries found for ${hookName} in ${this.getHooksPath()}; Codex will fire all of them`,
-          fix: "context-mode upgrade (collapses duplicate context-mode entries; preserves unrelated hooks)",
+          fix: "Rerun Gestalt setup to reconcile managed hooks",
         });
       } else if (codexPluginHooksAvailable && managedCount === 1) {
         duplicateChecks.push({
           check: `${hookName} plugin duplicate`,
           status: "warn",
           message: `${hookName} is configured in both ${this.getHooksPath()} and the context-mode Codex plugin; Codex will fire both hooks`,
-          fix: "context-mode upgrade (removes user config context-mode hooks; preserves unrelated hooks)",
+          fix: "Rerun Gestalt setup to reconcile managed hooks",
         });
       }
     }
@@ -794,7 +794,7 @@ export class CodexAdapter extends BaseAdapter implements HookAdapter {
           check: "MCP registration",
           status: "warn",
           message: "context-mode@context-mode plugin is enabled, but standalone [mcp_servers.context-mode] is also configured",
-          fix: "context-mode upgrade",
+          fix: "Rerun Gestalt setup",
         };
       }
 

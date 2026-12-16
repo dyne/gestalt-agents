@@ -66,11 +66,7 @@ const pkgRoot = resolve(__dirname, "..");
       "\n" +
       "  Fix: upgrade Node (recommended)\n" +
       "    nvm install 22.5 && nvm use 22.5\n" +
-      "    npm install -g context-mode\n" +
-      "\n" +
-      "  Or: run under Bun\n" +
-      "    curl -fsSL https://bun.sh/install | bash\n" +
-      "    bun add -g context-mode\n" +
+      "    Rerun Gestalt setup to prepare the packaged runtime.\n" +
       "\n",
     );
     process.exit(1);

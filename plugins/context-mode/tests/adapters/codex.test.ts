@@ -886,7 +886,7 @@ args = ["-y", "context-mode"]
 
       const duplicate = results.find((result) => result.check === "Standalone MCP duplicate");
       expect(duplicate?.status).toBe("warn");
-      expect(duplicate?.fix).toMatch(/context-mode upgrade/);
+      expect(duplicate?.fix).toMatch(/Gestalt setup/);
     });
 
     it("warns instead of failing when only PreCompact is missing", () => {
@@ -944,7 +944,7 @@ args = ["-y", "context-mode"]
       const preToolDup = results.find((r) => r.check === "PreToolUse duplicates");
       expect(preToolDup?.status).toBe("warn");
       expect(preToolDup?.message).toMatch(/2 context-mode entries/);
-      expect(preToolDup?.fix).toMatch(/context-mode upgrade/);
+      expect(preToolDup?.fix).toMatch(/Gestalt setup/);
 
       const postToolDup = results.find((r) => r.check === "PostToolUse duplicates");
       expect(postToolDup?.status).toBe("warn");
