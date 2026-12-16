@@ -149,6 +149,17 @@ test("installed command executes through the actual native user shells", async (
   }
 });
 
+test("identical Org helpers reuse a verified bundle and damaged files are never reused", async (t) => {
+  const f = fixture(t);
+  const first = await installOrgPlan(root, f.codex);
+  assert.equal(await installOrgPlan(root, f.codex), first);
+  assert.equal(readdirSync(dirname(first)).length, 1);
+  writeFileSync(join(first, "org-plan-cli.mjs"), "damaged");
+  const repaired = await installOrgPlan(root, f.codex);
+  assert.notEqual(repaired, first);
+  assert.equal(hash(join(repaired, "org-plan-cli.mjs")), hash(join(root, scripts, "org-plan-cli.mjs")));
+});
+
 test("complete bundle update pins open launchers and failed activation keeps previous version", async (t) => {
   const f = fixture(t); await installOrgPlan(root, f.codex);
   const publicPath = join(f.codex, "bin/org-plan"), old = join(f.codex, "bin/pinned-old");
@@ -185,7 +196,8 @@ test("killed publication is recoverable without activating an incomplete bundle"
   assert.equal(installed(publicPath, ["--help"], { env: f.env }).status, 0);
   await installOrgPlan(root, f.codex);
   assert.equal(installed(publicPath, ["--help"], { env: f.env }).status, 0);
-  assert.ok(readdirSync(join(f.codex, "lib/gestalt-org-plan/bundles")).length >= 2);
+  assert.equal(hash(publicPath), before);
+  assert.equal(readdirSync(join(f.codex, "lib/gestalt-org-plan/bundles")).length, 1);
 });
 
 test("profile publication rolls back both existing profiles after a partial native rename", async (t) => {

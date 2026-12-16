@@ -559,7 +559,7 @@ class PublicationContract(unittest.TestCase):
         fixture.finish(fixture.setup(source))
         fixture.coherent(fixture.probe(), {"new"})
         bundles = fixture.codex / "lib/gestalt-org-plan/bundles"
-        self.assertEqual(len([p for p in bundles.iterdir() if not p.name.startswith(".")]), 3)
+        self.assertEqual(len([p for p in bundles.iterdir() if not p.name.startswith(".")]), 2)
         self.assertEqual(list(fixture.launcher.parent.glob(".org-plan-*.tmp")), [])
 
     def test_restrictive_umask_preserves_public_file_modes(self):
