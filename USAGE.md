@@ -61,6 +61,26 @@ in `CODEX_HOME/skills` and preserves entries that already exist there.
 `--extra-skills-only` skips runtime preparation, marketplace registration,
 plugin installation, and profile generation.
 
+### Individual skill installs
+
+The Gestalt plugin includes every linked companion. When selecting individual
+skills with `npx skills`, include the companions for the references you need.
+The installer copies selected skill directories and leaves out other siblings.
+
+| Selected skill | Direct links to sibling skills |
+| --- | --- |
+| `verification-before-completion` | `development-testing` |
+| `systematic-debugging` | `self-debug`, `development-testing` |
+| `ctx-search` | `context-mode` |
+| `context-mode` | `self-debug`, `org-plan` |
+| `org-plan` | `serena`, `context-mode` |
+
+For all references from `ctx-search`, include `context-mode`, `self-debug`,
+`org-plan` and `serena`. Copying instructions alone does not configure runtime
+services. Check tool availability before using them.
+
+### Runtime settings
+
 Current Codex defaults V1 agent depth to one. The former
 `features.plugin_hooks` flag has been removed; setup enables the stable
 `features.hooks` gate used by the generated `hooks.json`. An older explicit
