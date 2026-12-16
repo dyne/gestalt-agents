@@ -98,9 +98,10 @@ Publication uses the unchanged L2 unique-owner lock implementation. Stage names
 include owner PID and unique token. Cleanup removes only exact private stages
 whose matching ownership record is readable and whose PID is proven absent;
 it never uses age to establish ownership or death. Unknown stages are retained.
-Completed UUID bundles are never automatically deleted, including orphaned
-bundles left by interruption after validation. This deliberately trades disk
-space for safe in-flight invocation retention.
+Setup reuses a complete UUID bundle when its publication record, inventory,
+file modes and hashes match the source, including after interrupted activation.
+It validates the helper again before activation. Distinct published bundles
+remain available to dispatchers already opened by other processes.
 
 After validation, the stage is renamed to its immutable UUID name. A small
 POSIX shell dispatcher is written beside the public command with that bundle's

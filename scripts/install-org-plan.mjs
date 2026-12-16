@@ -94,21 +94,42 @@ function sourceInventory(sourceRoot) {
   });
 }
 
-async function validateStage(stage, inventory, recordText, context) {
-  function verifyFiles() {
-    const actual = readdirSync(stage).sort();
-    if (JSON.stringify(actual) !== JSON.stringify([...FILES, RECORD].sort())) throw new Error("unexpected staged Org helper inventory");
-    for (const { name, mode, sha256: expected } of [...inventory, { name: RECORD, mode: 0o644, sha256: sha256(recordText) }]) {
-      const path = join(stage, name);
-      const info = regular(path);
-      if ((process.platform !== "win32" && (info.mode & 0o7777) !== mode) || sha256(readFileSync(path)) !== expected) throw new Error(`invalid staged helper file: ${name}`);
-    }
+function verifyFiles(stage, inventory, recordText) {
+  const actual = readdirSync(stage).sort();
+  if (JSON.stringify(actual) !== JSON.stringify([...FILES, RECORD].sort())) throw new Error("unexpected staged Org helper inventory");
+  for (const { name, mode, sha256: expected } of [...inventory, { name: RECORD, mode: 0o644, sha256: sha256(recordText) }]) {
+    const path = join(stage, name);
+    const info = regular(path);
+    if ((process.platform !== "win32" && (info.mode & 0o7777) !== mode) || sha256(readFileSync(path)) !== expected) throw new Error(`invalid staged helper file: ${name}`);
   }
-  verifyFiles();
+}
+
+// Reuse only a complete immutable publication, including one left between
+// bundle publication and dispatcher activation by an interrupted setup.
+function reusableBundle(bundles, inventory, files) {
+  for (const token of readdirSync(bundles)) {
+    if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(token)) continue;
+    const bundle = join(bundles, token);
+    try {
+      ensureManagedRoot(bundle, { privateMode: false, create: false });
+      const path = join(bundle, RECORD);
+      if (regular(path).size > 65536) continue;
+      const text = readFileSync(path, "utf8");
+      const record = JSON.parse(text);
+      if (record.schemaVersion !== 1 || record.token !== token ||
+          JSON.stringify(record.files) !== JSON.stringify(files)) continue;
+      verifyFiles(bundle, inventory, text);
+      return { token, text };
+    } catch { /* Leave foreign or damaged bundles untouched. */ }
+  }
+}
+
+async function validateStage(stage, inventory, recordText, context) {
+  verifyFiles(stage, inventory, recordText);
   if (process.platform !== "win32") await command(context, "bash", ["-n", join(stage, "org-plan")]);
   for (const name of MODULES) await command(context, process.execPath, ["--check", join(stage, name)]);
   await command(context, process.execPath, [join(stage, "org-plan-cli.mjs"), "--help"]);
-  verifyFiles();
+  verifyFiles(stage, inventory, recordText);
 }
 
 export async function installOrgPlan(sourceRoot, codexHome, { commandContext, env = process.env } = {}) {
@@ -137,10 +158,7 @@ export async function installOrgPlan(sourceRoot, codexHome, { commandContext, en
     await delay(100);
   }
   const release = context.protectLock(lock, acquired);
-  const token = randomUUID();
-  const stage = join(bundles, `.stage-${process.pid}-${token}`);
-  const bundle = join(bundles, token);
-  const temporary = join(bin, `.org-plan-${process.pid}-${token}.tmp`);
+  let stage, temporary;
   let ownsStage = false;
   let ownsTemporary = false;
   let ownsShim = false;
@@ -148,19 +166,28 @@ export async function installOrgPlan(sourceRoot, codexHome, { commandContext, en
     const existing = optionalStat(publicPath);
     if (existing && (!existing.isFile() || existing.isSymbolicLink())) throw new Error(`not a regular public Org helper: ${publicPath}`);
     cleanupInterrupted(bundles, bin);
-    mkdirSync(stage, { mode: 0o755 });
-    ownsStage = true;
-    const recordText = JSON.stringify({ schemaVersion: 1, pid: process.pid, token, files: inventory.map(({ name, mode, sha256 }) => ({ name, mode, sha256 })) }) + "\n";
-    writeFileSync(join(stage, RECORD), recordText, { flag: "wx", mode: 0o644 });
-    chmodSync(join(stage, RECORD), 0o644);
-    for (const { name, source, mode } of inventory) {
-      copyFileSync(source, join(stage, name));
-      chmodSync(join(stage, name), mode);
+    const files = inventory.map(({ name, mode, sha256 }) => ({ name, mode, sha256 }));
+    const previous = reusableBundle(bundles, inventory, files);
+    const token = previous?.token ?? randomUUID();
+    const bundle = join(bundles, token);
+    temporary = join(bin, `.org-plan-${process.pid}-${token}.tmp`);
+    if (previous) {
+      await validateStage(bundle, inventory, previous.text, context);
+    } else {
+      stage = join(bundles, `.stage-${process.pid}-${token}`);
+      mkdirSync(stage, { mode: 0o755 });
+      ownsStage = true;
+      const recordText = JSON.stringify({ schemaVersion: 1, pid: process.pid, token, files }) + "\n";
+      writeFileSync(join(stage, RECORD), recordText, { flag: "wx", mode: 0o644 });
+      chmodSync(join(stage, RECORD), 0o644);
+      for (const { name, source, mode } of inventory) {
+        copyFileSync(source, join(stage, name));
+        chmodSync(join(stage, name), mode);
+      }
+      await validateStage(stage, inventory, recordText, context);
+      renameSync(stage, bundle);
+      ownsStage = false;
     }
-    await validateStage(stage, inventory, recordText, context);
-    // Both names are in bundles: this rename never touches an old bundle.
-    renameSync(stage, bundle);
-    ownsStage = false;
     // The literal UUID pins the wrapper and its imports, even if this open
     // dispatcher inode is replaced. Resolve once relative to the public path
     // to preserve relocation; there is no mutable current-version pointer.
