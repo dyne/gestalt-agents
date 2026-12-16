@@ -85,8 +85,8 @@ Org integration suites retain coverage of normal uninstrumented Org behavior.
 
 ## Versioned publication and migration
 
-`scripts/install-org-plan.mjs` copies the complete thirteen-file runtime bundle
-(wrapper, eleven modules, MIT notice), plus a recorded inventory, into a private
+When a new bundle is needed, `scripts/install-org-plan.mjs` copies the wrapper,
+all runtime modules, MIT notice and a recorded inventory into a private
 UUID stage beneath `CODEX_HOME/lib/gestalt-org-plan/bundles`. Source and stage
 inventories are exact. Source files must be regular files with no symlink
 ancestry; staged file modes and SHA-256 values must match the source snapshot.
@@ -104,7 +104,7 @@ It validates the helper again before activation. Distinct published bundles
 remain available to dispatchers already opened by other processes.
 
 After validation, the stage is renamed to its immutable UUID name. A small
-POSIX shell dispatcher is written beside the public command with that bundle's
+Node dispatcher is written beside the public command with that bundle's
 literal UUID. It resolves the physical bundle directory once relative to its
 public command location, preserving Codex home relocation. Its final rename over
 `CODEX_HOME/bin/org-plan` is the only activation point. The dispatcher itself
@@ -136,7 +136,7 @@ pass), preserving all eight initial contracts and adding:
 - Rejection of public-command and private-directory symlink destinations.
 - Two simultaneous fresh installers producing coherent public invocations.
 - Interruption immediately before public rename, retry, scratch cleanup and
-  retention of both old and orphaned complete bundles.
+  reuse of the validated bundle while the previous launcher remains usable.
 - Correct public/bundle file modes under a restrictive child umask.
 - Continued public-command operation after moving the Codex home.
 
