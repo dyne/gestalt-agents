@@ -34,6 +34,7 @@ node -e '
   }
 '
 
+python3 "$root/scripts/set-plugin-version.py" --check-downstream >/dev/null
 bash "$root/tests/run.sh"
 bash "$root/tests/codex-install-smoke.sh"
 

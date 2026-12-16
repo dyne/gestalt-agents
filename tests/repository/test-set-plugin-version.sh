@@ -97,6 +97,14 @@ for line in fixture.read_text().splitlines():
     assert hashlib.sha256((context / relative).read_bytes()).hexdigest() == digest, relative
 PY
 
+printf '\n' >>"$release_repository/plugins/context-mode/package.json"
+if python3 "$updater" 2.4.7 "$release_repository" >"$tmp/out" 2>"$tmp/err"; then
+  printf 'stale versioned checksum accepted\n' >&2
+  exit 1
+fi
+grep -q 'stale versioned checksum' "$tmp/err"
+grep -q '2.4.6' "$release_repository/plugins/gestalt/.codex-plugin/plugin.json"
+
 for invalid in v1.2.3 1.2 01.2.3 1.2.3-rc.1; do
   if python3 "$updater" "$invalid" "$repository" >"$tmp/out" 2>"$tmp/err"; then
     printf 'invalid version unexpectedly succeeded: %s\n' "$invalid" >&2

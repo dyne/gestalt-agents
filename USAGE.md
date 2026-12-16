@@ -254,6 +254,21 @@ the canonical command on Linux and macOS with Node.js 22.12.0 and verifies both
 plugins through the current Codex CLI's real marketplace installation path. A
 push to `main` can enter the release job only after both validation jobs pass.
 
+### Review downstream context-mode changes
+
+In a full clone run `python3 scripts/set-plugin-version.py --check-downstream`.
+The report compares the current inventory with the original import checksum
+list from Gestalt Agents commit `86f6a1b`. That import already isolated
+`tests/setup-home.ts`. If a checkout retains the original upstream commit,
+add `--upstream /path/to/context-mode` to verify its Git objects directly.
+The command reads the pinned commit, independent of the working directory.
+It never runs upstream code or replaces the adapted plugin.
+
+The report lists added, removed and modified paths. Its digest normalizes only
+the downstream version markers using the release serializer. The release job
+requires the same report before and after a version bump. Keep the existing
+vendor integrity test for new unlisted paths and executable bits.
+
 ## Release versioning
 
 The repository release line starts at `v2.0.0` and is calculated by

@@ -1,0 +1,33 @@
+{
+  "models": ["gpt-6.2-sol", "gpt-6.10-sol", "gpt-6.1-astra", "custom"],
+  "resolution": [
+    ["sol", "gpt-6.10-sol"],
+    ["gpt-6.2-sol", "gpt-6.2-sol"],
+    ["astra", "gpt-6.1-astra"],
+    ["custom", "custom"],
+    ["terra", null],
+    ["unknown", null]
+  ],
+  "base": {
+    "MODEL": "sol",
+    "REASONING_EFFORT": "medium",
+    "MODEL_RATIONALE": "test",
+    "MODEL_FALLBACKS": "none",
+    "MODEL_ESCALATION_TRIGGER": "test"
+  },
+  "cases": [
+    { "valid": true },
+    { "set": { "MODEL_FALLBACKS": "gpt-6.1-sol" }, "valid": true },
+    { "set": { "MODEL_FALLBACKS": "sol" }, "valid": false },
+    { "set": { "MODEL": "none" }, "valid": false },
+    { "set": { "REASONING_EFFORT": "high" }, "valid": true },
+    { "set": { "REASONING_EFFORT": "unsupported" }, "valid": true },
+    { "set": { "REASONING_EFFORT": "invalid effort" }, "valid": false },
+    { "set": { "MODEL_RATIONALE": "" }, "valid": false },
+    { "set": { "EFFORT_EVIDENCE": "incomplete" }, "valid": false },
+    { "version": null, "empty": true, "valid": true },
+    { "version": null, "valid": false },
+    { "level": 2, "valid": false },
+    { "level": 2, "empty": true, "valid": true }
+  ]
+}
