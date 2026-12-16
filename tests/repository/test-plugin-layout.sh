@@ -5,7 +5,6 @@ root=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 python3 - "$root" <<'PY'
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -163,17 +162,6 @@ for upgrade_contract in (
 ):
     assert upgrade_contract in readme, f"README lacks upgrade contract: {upgrade_contract}"
 
-fixture = root / "tests" / "plugins" / "context-mode" / "fixtures" / "context-mode.sha256"
-fixture_paths = {
-    f"plugins/context-mode/{line.split('  ', 1)[1]}"
-    for line in fixture.read_text().splitlines()
-}
-distributable_paths = set(subprocess.check_output(
-    ["git", "-C", str(root), "ls-files", "--cached", "--others", "--exclude-standard", "plugins/context-mode"],
-    text=True,
-).splitlines())
-missing_paths = sorted(fixture_paths - distributable_paths)
-assert not missing_paths, f"context-mode inventory paths are missing or ignored: {missing_paths[:12]}"
 PY
 
 printf 'plugin layout is valid\n'

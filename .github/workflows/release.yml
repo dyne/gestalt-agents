@@ -99,9 +99,9 @@ jobs:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
           set -euo pipefail
-          before=$(bash tests/plugins/context-mode/test-source-integrity.sh --source-digest)
+          before=$(python3 scripts/context-mode-inventory.py --source-digest)
           scripts/set-plugin-version.py "$VERSION"
-          after=$(bash tests/plugins/context-mode/test-source-integrity.sh --source-digest)
+          after=$(python3 scripts/context-mode-inventory.py --source-digest)
           if [[ "$before" != "$after" ]]; then
             echo "Version update changed context-mode beyond its version fields" >&2
             exit 1
@@ -133,7 +133,6 @@ jobs:
             plugins/gestalt/.codex-plugin/plugin.json
             plugins/context-mode/.codex-plugin/plugin.json
             plugins/context-mode/package.json
-            tests/plugins/context-mode/fixtures/context-mode.sha256
           )
           if git diff --quiet -- "${release_paths[@]}"; then
             echo "Plugin versions already match $TAG"

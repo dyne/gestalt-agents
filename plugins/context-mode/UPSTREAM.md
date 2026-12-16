@@ -395,7 +395,7 @@ restart coverage exercise these producer/consumer boundaries.
 
 ## Maintaining the fork
 
-Review changes here and update the affected entries in
-`tests/plugins/context-mode/fixtures/context-mode.sha256`. Run
-`bash tests/plugins/context-mode/test-source-integrity.sh` to verify local files
-and executable modes, then run `bash tests/run.sh` and `git diff --check`.
+Stage reviewed edits and run `bash tests/plugins/context-mode/test-source-integrity.sh`,
+then `bash tests/run.sh` and `git diff --check`. The release builder verifies
+the ZIP against a freshly generated local inventory, including executable
+modes. There is no separate list of checksums to maintain.

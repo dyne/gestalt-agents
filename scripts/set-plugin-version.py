@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -31,9 +30,6 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-FIXTURE = Path("tests/plugins/context-mode/fixtures/context-mode.sha256")
-
-
 def prepare_updates(root: Path, version: str) -> list[tuple[Path, str, int]]:
     """Validate owned manifests and serialize their updated contents in memory."""
 
@@ -44,7 +40,6 @@ def prepare_updates(root: Path, version: str) -> list[tuple[Path, str, int]]:
     context_root = root / "plugins" / "context-mode"
     context_manifest = context_root / ".codex-plugin" / "plugin.json"
     context_package = context_root / "package.json"
-    checksum_fixture = root / FIXTURE
     repository_layout = owned.exists()
     manifests = (
         [owned, context_manifest, context_package]
@@ -57,7 +52,6 @@ def prepare_updates(root: Path, version: str) -> list[tuple[Path, str, int]]:
         raise ValueError("no Dyne-owned plugin manifests found")
 
     updates: list[tuple[Path, str, int]] = []
-    context_replacements: dict[str, bytes] = {}
     for path in manifests:
         try:
             manifest = json.loads(path.read_text(encoding="utf-8"))
@@ -68,41 +62,6 @@ def prepare_updates(root: Path, version: str) -> list[tuple[Path, str, int]]:
         manifest["version"] = version
         serialized = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
         updates.append((path, serialized, stat.S_IMODE(path.stat().st_mode)))
-        if repository_layout and path.is_relative_to(context_root):
-            context_replacements[path.relative_to(context_root).as_posix()] = serialized.encode()
-
-    if repository_layout:
-        try:
-            fixture_lines = checksum_fixture.read_text(encoding="utf-8").splitlines()
-        except OSError as error:
-            raise ValueError(f"cannot read {checksum_fixture}: {error}") from error
-        fixture_targets = set(context_replacements)
-        fixture_seen: set[str] = set()
-        rewritten_fixture: list[str] = []
-        for line in fixture_lines:
-            try:
-                mode, remainder = line.split(" ", 1)
-                previous, relative = remainder.split("  ", 1)
-            except ValueError as error:
-                raise ValueError(f"malformed checksum fixture line: {line}") from error
-            replacement = context_replacements.get(relative)
-            if replacement is not None:
-                if relative in fixture_seen or previous != hashlib.sha256((context_root / relative).read_bytes()).hexdigest():
-                    raise ValueError(f"duplicate or stale versioned checksum: {relative}")
-                digest = hashlib.sha256(replacement).hexdigest()
-                line = f"{mode} {digest}  {relative}"
-                fixture_seen.add(relative)
-            rewritten_fixture.append(line)
-        if fixture_seen != fixture_targets:
-            missing = sorted(fixture_targets - fixture_seen)
-            raise ValueError(f"checksum fixture is missing versioned paths: {missing}")
-        updates.append(
-            (
-                checksum_fixture,
-                "\n".join(rewritten_fixture) + "\n",
-                stat.S_IMODE(checksum_fixture.stat().st_mode),
-            )
-        )
     return updates
 
 
