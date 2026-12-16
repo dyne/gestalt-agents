@@ -1,19 +1,22 @@
-# context-mode origin and downstream changes
+# context-mode fork and origin
 
 - Upstream repository: https://github.com/mksglu/context-mode
 - Upstream branch: `codex-hardening`
 - Imported commit: `4b1348d4bba530d26cfc73181a0c2f263923e334`
 - Describe: `v1.0.169-56-g4b1348d`
 - Upstream package version: `1.0.169`
-- Downstream package version: `2.32.0`
 - License: Elastic-2.0
 - Import date: 2026-07-22
 
-This is an attributed Codex-focused adaptation, not an exact copy. The
-repository checksum fixture records the adapted source files, executable modes,
-and contents while excluding generated dependencies and build artifacts.
+Gestalt maintains this fork directly in `plugins/context-mode/` and releases it
+with Gestalt Agents. The details above record the original import. The plugin
+manifest and runtime package carry the current version.
 
-## Downstream changes
+## Gestalt changes
+
+- Retired the import script and upstream comparison. The plugin links to
+  Gestalt's maintained source and retains the original author and license.
+  Release checks compare local source before and after the version bump.
 
 - Aligns Codex's routing template, live session and child reminder, and HTTP
   redirect guidance. Silent downloads to an explicit file use native
@@ -342,7 +345,7 @@ and contents while excluding generated dependencies and build artifacts.
   restores legacy counters only for the authoritative Codex session, preserving
   unknown identity instead of borrowing the newest sibling session.
 
-## Updating context-mode
+## Verification and runtime history
 
 The downstream acceptance runner repeats frozen production-handler comparisons,
 gates the declared broad-plus-overlap retrieval denominator, preserves full
@@ -385,6 +388,9 @@ back to their durable owners and checks logical parent publication before and
 after writes. Native Node, shell and Python socket exchange and v1/v2 MCP
 restart coverage exercise these producer/consumer boundaries.
 
-Import a reviewed upstream revision, reapply the Codex-only changes above,
-choose a distinct downstream package version, regenerate the checksum fixture,
-and run `bash tests/run.sh` plus `git diff --check`.
+## Maintaining the fork
+
+Review changes here and update the affected entries in
+`tests/plugins/context-mode/fixtures/context-mode.sha256`. Run
+`bash tests/plugins/context-mode/test-source-integrity.sh` to verify local files
+and executable modes, then run `bash tests/run.sh` and `git diff --check`.

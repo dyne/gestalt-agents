@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 python3 - "$root" <<'PY'
 import json
 import re
@@ -163,7 +163,7 @@ for upgrade_contract in (
 ):
     assert upgrade_contract in readme, f"README lacks upgrade contract: {upgrade_contract}"
 
-fixture = root / "tests" / "plugins" / "context-mode" / "fixtures" / "context-mode-codex-hardening-4b1348d.sha256"
+fixture = root / "tests" / "plugins" / "context-mode" / "fixtures" / "context-mode.sha256"
 fixture_paths = {
     f"plugins/context-mode/{line.split('  ', 1)[1]}"
     for line in fixture.read_text().splitlines()
@@ -173,7 +173,7 @@ distributable_paths = set(subprocess.check_output(
     text=True,
 ).splitlines())
 missing_paths = sorted(fixture_paths - distributable_paths)
-assert not missing_paths, f"vendored fixture paths are missing or ignored: {missing_paths[:12]}"
+assert not missing_paths, f"context-mode inventory paths are missing or ignored: {missing_paths[:12]}"
 PY
 
 printf 'plugin layout is valid\n'

@@ -1,6 +1,6 @@
 # context-mode for Codex
 
-This downstream package exposes context-mode as a Codex plugin. It provides:
+Gestalt maintains this fork of context-mode for Codex. It provides the following features.
 
 - sandboxed command and file analysis without flooding the conversation;
 - SQLite FTS5 indexing and follow-up search;
@@ -10,7 +10,7 @@ This downstream package exposes context-mode as a Codex plugin. It provides:
 
 The package intentionally ships only Codex MCP manifests, configuration, and
 hooks. User-facing context-mode skills belong to the sibling Gestalt plugin so
-Codex lists and toggles them under `(gestalt)`. The upstream TypeScript core
+Codex lists and toggles them under `(gestalt)`. The TypeScript core
 still contains shared adapter code; removing it requires a separate refactor
 because the server and CLI import the shared adapter registry during
 compilation.
@@ -238,4 +238,4 @@ Repository-level verification is documented in the root `USAGE.md`.
 
 The context-mode core originates from
 [mksglu/context-mode](https://github.com/mksglu/context-mode) and is licensed
-under Elastic License 2.0. Downstream packaging details are in `UPSTREAM.md`.
+under Elastic License 2.0. See [fork history and attribution](UPSTREAM.md).

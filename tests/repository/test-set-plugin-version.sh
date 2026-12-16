@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 updater="$root/scripts/set-plugin-version.py"
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/set-plugin-version-test.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
@@ -49,10 +49,7 @@ printf '{"name":"context-mode","version":"1.0.169-dyne.3"}\n' \
   >"$release_repository/plugins/context-mode/.codex-plugin/plugin.json"
 printf '{"name":"context-mode","version":"1.0.169-dyne.3","private":true}\n' \
   >"$release_repository/plugins/context-mode/package.json"
-printf '%s\n' \
-  '- Upstream package version: `1.0.169`' \
-  '- Downstream package version: `1.0.169-dyne.3`' \
-  >"$release_repository/plugins/context-mode/UPSTREAM.md"
+cp "$root/plugins/context-mode/UPSTREAM.md" "$release_repository/plugins/context-mode/"
 python3 - "$release_repository" <<'PY'
 import hashlib
 import sys
@@ -60,7 +57,7 @@ from pathlib import Path
 
 root = Path(sys.argv[1])
 context = root / "plugins/context-mode"
-fixture = root / "tests/plugins/context-mode/fixtures/context-mode-codex-hardening-4b1348d.sha256"
+fixture = root / "tests/plugins/context-mode/fixtures/context-mode.sha256"
 paths = (".codex-plugin/plugin.json", "package.json", "UPSTREAM.md")
 fixture.write_text("".join(
     f"0644 {hashlib.sha256((context / relative).read_bytes()).hexdigest()}  {relative}\n"
@@ -68,9 +65,20 @@ fixture.write_text("".join(
 ))
 PY
 
+release_digest() {
+  CONTEXT_MODE_DIR="$release_repository/plugins/context-mode" \
+    FIXTURE="$release_repository/tests/plugins/context-mode/fixtures/context-mode.sha256" \
+    bash "$root/tests/plugins/context-mode/test-source-integrity.sh" --source-digest
+}
+
+original_digest=$(release_digest)
 release_output=$(python3 "$updater" 2.4.6 "$release_repository")
+updated_digest=$(release_digest)
+test -n "$original_digest"
+test "$updated_digest" = "$original_digest"
+cmp "$root/plugins/context-mode/UPSTREAM.md" "$release_repository/plugins/context-mode/UPSTREAM.md"
 case $release_output in
-  *plugins/gestalt/.codex-plugin/plugin.json*plugins/context-mode/.codex-plugin/plugin.json*plugins/context-mode/package.json*plugins/context-mode/UPSTREAM.md*context-mode-codex-hardening-4b1348d.sha256*version=2.4.6*) ;;
+  *plugins/gestalt/.codex-plugin/plugin.json*plugins/context-mode/.codex-plugin/plugin.json*plugins/context-mode/package.json*context-mode.sha256*version=2.4.6*) ;;
   *) printf 'unexpected release-layout output: %s\n' "$release_output" >&2; exit 1 ;;
 esac
 python3 - "$release_repository" <<'PY'
@@ -87,15 +95,21 @@ for path in (
     context / "package.json",
 ):
     assert json.loads(path.read_text())["version"] == "2.4.6", path
-provenance = (context / "UPSTREAM.md").read_text()
-assert '- Upstream package version: `1.0.169`' in provenance
-assert '- Downstream package version: `2.4.6`' in provenance
-fixture = root / "tests/plugins/context-mode/fixtures/context-mode-codex-hardening-4b1348d.sha256"
+fixture = root / "tests/plugins/context-mode/fixtures/context-mode.sha256"
 for line in fixture.read_text().splitlines():
     _, remainder = line.split(" ", 1)
     digest, relative = remainder.split("  ", 1)
     assert hashlib.sha256((context / relative).read_bytes()).hexdigest() == digest, relative
+
+# Simulate a faulty updater that changes another field and its checksum together.
+package = context / "package.json"
+old_digest = hashlib.sha256(package.read_bytes()).hexdigest()
+package.write_text(json.dumps({**json.loads(package.read_text()), "private": False}))
+new_digest = hashlib.sha256(package.read_bytes()).hexdigest()
+fixture.write_text(fixture.read_text().replace(old_digest, new_digest))
 PY
+changed_digest=$(release_digest)
+test "$changed_digest" != "$original_digest"
 
 printf '\n' >>"$release_repository/plugins/context-mode/package.json"
 if python3 "$updater" 2.4.7 "$release_repository" >"$tmp/out" 2>"$tmp/err"; then
