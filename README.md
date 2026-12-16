@@ -176,18 +176,19 @@ hook configuration. On an older installation, remove an
 Setup also verifies the app-server's real `skills/list` response contains every
 enabled `$gestalt:<skill-name>` distributed by the installed release. Setup
 fails rather than reporting success when the session catalog disagrees with
-the plugin. Setup stages and validates the Org Plan wrapper, all Node modules
-and their MIT notice in a versioned private bundle under
-`$CODEX_HOME/lib/gestalt-org-plan/bundles`. One atomic replacement activates
-the stable `$CODEX_HOME/bin/org-plan` command; launchers should add
+the plugin. Setup checks the Org Plan wrapper, Node modules and MIT notice
+against bundles in `$CODEX_HOME/lib/gestalt-org-plan/bundles`. It reuses a
+complete match after validating the file list, hashes, modes and helper.
+A change stages a new bundle. One atomic replacement activates
+the stable `$CODEX_HOME/bin/org-plan` command. Launchers should add
 `$CODEX_HOME/bin` to `PATH`. Each invocation selects one complete bundle,
 including imports made after an upgrade. Failed validation keeps the previous
 helper available, and existing flat installations migrate without changing
 their public command path.
 
-Old complete bundles and legacy flat modules are retained for running helpers,
-so repeated setup increases disk use. Remove them only during offline
-maintenance after confirming that no helper or setup process uses the
+Repeated setup with unchanged files needs no extra bundle. Running helpers
+can still use older bundles and legacy flat modules. Remove those only during
+offline maintenance after confirming that no helper or setup process uses the
 installation. Setup cleans private interrupted stages only when their unique
 owner record matches a process proven absent. If setup times out waiting for
 the reported publication lock, inspect that exact lock and its ownership
