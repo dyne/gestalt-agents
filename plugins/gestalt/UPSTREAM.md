@@ -1,5 +1,10 @@
 # Consolidated engineering skills: source and adaptation record
 
+Coding 1.0.6 keeps the standalone checkout and delivery checks and delegates
+detailed scratch and semantic routing to the corresponding skills when available.
+The Gestalt plugin now declares conditional skill names in `skill-activation.json`.
+This metadata describes catalog policy only. The runtime still verifies each tool.
+
 Setup API v1 calls the existing filesystem owners in the host namespace and
 uses an explicit asynchronous command capability for Org validation and Codex
 catalog/RPC sessions. No complete-tree proof is inferred from child output or
@@ -68,7 +73,7 @@ generation are omitted. Setup no longer selects those six overlapping skills;
 it does not delete user-installed copies. The plugin skill remains the single
 runtime source; operator details stay in its on-demand lifecycle reference.
 
-- Downstream adaptation versions: `1.0.5` (coding); `1.0.0` (security, scripting)
+- Downstream adaptation versions: `1.0.6` (coding); `1.0.0` (security, scripting)
 - Coding requires workspace-backed project files and verifies delivery independently
   of disposable checkouts, runtime storage and links into those locations.
 - Imported local snapshot: `skills-used`, supplied by the user, 2026-10-26

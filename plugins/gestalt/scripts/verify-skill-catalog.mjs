@@ -5,7 +5,9 @@ import { readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { withCodexRpc } from './codex-rpc.mjs';
 
-const conditionalSkills = new Set(['gestalt:serena', 'gestalt:playwright']);
+import activation from '../skill-activation.json' with { type: 'json' };
+
+const conditionalSkills = new Set(activation.conditional);
 
 /** Verify that Codex advertises this exact installed Gestalt release. */
 export async function verifyGestaltSkillCatalog({
@@ -25,6 +27,11 @@ export async function verifyGestaltSkillCatalog({
   if (expected.size === 0) throw new Error(`no Gestalt skills found under ${skillsRoot}`);
   for (const path of expected.values()) {
     if (!existsSync(path)) throw new Error(`installed Gestalt skill is missing: ${path}`);
+  }
+
+  if (activation.schemaVersion !== 1 || conditionalSkills.size !== activation.conditional.length ||
+      [...conditionalSkills].some(name => !expected.has(name))) {
+    throw new Error('Invalid Gestalt skill activation metadata');
   }
 
   const canonicalWorkspace = resolve(workspace);

@@ -6,6 +6,9 @@ selection or instruction following.
 
 | Request and context | Expected result |
 |---|---|
+| Simplify a Svelte form in a Vite app | Use the Svelte component reference. Reuse an existing design brief. Skip build and Wasm guidance when the issue is purely visual. |
+| Fix a production-only asset path in the same form | Start from the deployed Vite base and asset graph. Read Svelte guidance only if rendering changes. Validate the served output. |
+| Debug an async JS adapter used by the form | Inspect the JS/TS language reference and test the caller boundary. Load Wasm guidance only for an actual guest module. |
 | Add a CRUD endpoint to a small feature-first app | Coding extends one cohesive slice and entry-point test; no compulsory CQRS, rich aggregate, or interface tree |
 | Model underwriting with conflicting meanings of Customer | Coding uses a provisional/expert-validated glossary, bounded contexts, core-domain reasoning, invariants, and integration contracts |
 | Refactor a framework-bound endpoint without changing its API | Coding characterizes behavior, extracts a use case and useful ports, preserves adapter contracts, and migrates one flow |

@@ -165,6 +165,7 @@ assert {f"plugins/gestalt/skills/{skill}/SKILL.md" for skill in skills} <= bundl
 # Check delivered bytes, not only filenames. Generate profiles from the actual
 # archive helper in isolation so a stale bootstrap cannot pass source tests.
 instruction_paths = (
+    "plugins/gestalt/skill-activation.json",
     "plugins/gestalt/gestalt-startup-contract.json",
     "plugins/gestalt/startup/bootstrap.md",
     "plugins/gestalt/startup/README.md",

@@ -1,7 +1,7 @@
 ---
 name: coding
 metadata:
-  adaptation_version: "1.0.5"
+  adaptation_version: "1.0.6"
 description: Write, review, or refactor application code and architecture. Use for features, APIs, DDD, bounded contexts, aggregates, Clean/Hexagonal Architecture, vertical slices, ports/adapters, repositories, CQRS, events, and monolith decomposition. Follow existing conventions; apply deeper patterns only when needed. Shell-only work belongs to scripting.
 ---
 
@@ -15,32 +15,17 @@ none is a prerequisite for every feature. No other architecture skill is needed.
 
 ## Workflow
 
-Create requested projects and proofs of concept in their durable workspace
-destination from the first source file. If that location is full or unwritable,
-report the storage problem before writing the only copy elsewhere. For temporary files and parallel
-checkouts, allocate a directory under the selected workspace’s `tmp/` with
-`context-mode task-dir` (supply the absolute workspace in standalone sessions).
-Share it with collaborators; use distinct child paths for concurrent work.
-Before handoff, open and test the delivered project from its final path. Check
-that source, tests, examples and archives remain usable with scratch absent,
-including the targets of symlinks inside delivered directories. Materialize
-temporary targets as regular workspace files before claiming delivery.
-After delivery, verify the checkout is clean and its commits are retained before
-removing it. Use `git worktree remove` for linked worktrees.
+Work in the durable workspace. Report an unwritable destination before creating
+the only copy elsewhere. Follow `$gestalt:context-mode` for temporary storage
+and cleanup. Use `context-mode task-dir` for disposable checkouts when available.
+Verify delivery from the final path, including symlink targets, without scratch.
+Preserve undelivered work and remove clean linked checkouts with `git worktree remove`.
 
-For broad/repeated discovery, use scoped `rg` and current source reads. If `rg`
-is unavailable, use native text search. Verify repository and path identities
-before treating another checkout's example as current local behavior.
-
-In a new checkout or build, run native `context-mode scope [SOURCE]` when
-available. Use its checkout as Git's working directory. For read-only Serena
-queries, map `checkoutPath` and `relativePath` to `checkout_path` and
-`relative_path` when the live schema accepts them. Omit a null checkout path.
-For CMake or CTest, use the verified build directory and
-pass `--build DIR` when the intended build is elsewhere or ambiguous.
-Keep that scope until the checkout or build changes. Without the helper,
-resolve the checkout with `git rev-parse --show-toplevel` from the target
-directory and verify the build belongs to it before use.
+For broad/repeated discovery, use scoped `rg` and current source reads. Fall back
+to native text search. Confirm the checkout and build with `context-mode scope`
+when available, otherwise use `git rev-parse --show-toplevel` and verify the build
+belongs to that source. Keep that scope until either changes. For checkout
+mapping and semantic readiness, follow `$gestalt:serena` when available.
 
 When work reaches a specific existing symbol, use `$gestalt:serena` if the
 managed connection is available.

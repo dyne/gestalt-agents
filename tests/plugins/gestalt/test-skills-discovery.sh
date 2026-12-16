@@ -96,3 +96,37 @@ assert all(count == 1 for count in counts.values()), (
 PY
 
 printf 'npx skills discovers all Gestalt-provided skills\n'
+
+# Exercise actual project installs without touching the invoking user's skill directory.
+selected=(coding verification-before-completion development-testing systematic-debugging
+          self-debug ctx-search context-mode org-plan serena)
+args=()
+for skill in "${selected[@]}"; do args+=(--skill "$skill"); done
+mkdir -p "$tmp/project" "$tmp/home"
+(
+  cd "$tmp/project"
+  export HOME="$tmp/home" CODEX_HOME="$tmp/home/codex" DISABLE_TELEMETRY=1
+  NO_COLOR=1 npx --yes skills@1.5.18 add "$tmp/repository" -a codex -y "${args[@]}" >/dev/null
+)
+
+python3 - "$tmp/project/.agents/skills" "$tmp/repository/plugins/gestalt/skills" "${selected[@]}" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+installed, source = map(Path, sys.argv[1:3])
+names = {p.name for p in installed.iterdir() if p.is_dir()}
+assert names == set(sys.argv[3:]), names
+for entry in source.glob("*/SKILL.md"):
+    targets = re.findall(r"\]\((\.\./[^)]+)\)", entry.read_text())
+    if targets:
+        assert entry.parent.name in names, f"declare companions for {entry.parent.name}"
+    if entry.parent.name not in names:
+        continue
+    copy = installed / entry.parent.name / "SKILL.md"
+    assert copy.read_bytes() == entry.read_bytes(), entry.name
+    for target in targets:
+        path = (copy.parent / target.split("#", 1)[0]).resolve()
+        assert path.is_relative_to(installed.resolve()) and path.is_file(), (entry, target)
+PY
+printf 'Selected skills and their linked companion files are installed together\n'
