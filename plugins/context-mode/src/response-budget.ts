@@ -97,7 +97,7 @@ export function boundResponse(response: Envelope, scope: EfficiencyArtifactScope
 }
 
 /** Pages preserve the original envelope verbatim; offsets count UTF-8 bytes. */
-export function readResponsePage(scope: EfficiencyArtifactScope, report: string, offset = 0, budget = RESPONSE_BUDGET, notice?: string): Envelope {
+export function readResponsePage(scope: EfficiencyArtifactScope, report: string, offset = 0, budget = RESPONSE_BUDGET): Envelope {
   try {
     const data = readArtifact(scope, report);
     if (!Number.isSafeInteger(offset) || offset < 0 || offset >= data.length || (data[offset] & 0xc0) === 0x80) throw new Error();
@@ -105,7 +105,7 @@ export function readResponsePage(scope: EfficiencyArtifactScope, report: string,
     const make = (chunk: string) => {
       const next = offset + Buffer.byteLength(chunk, "utf8");
       return envelope({ report, sha256: report.slice(7), bytes: data.length, offset,
-        nextOffset: next < data.length ? next : null, ...(notice ? { notice } : {}), chunk });
+        nextOffset: next < data.length ? next : null, chunk });
     };
     let lo = 0, hi = remaining.length;
     while (lo < hi) {
@@ -115,5 +115,5 @@ export function readResponsePage(scope: EfficiencyArtifactScope, report: string,
     const chunk = charSafePrefix(remaining, lo);
     if (!chunk) throw new Error();
     return make(chunk);
-  } catch { return envelope({ evidenceCompleteness: "partial", reason: "report unavailable, changed, denied, or outside this session", ...(notice ? { notice } : {}) }, true); }
+  } catch { return envelope({ evidenceCompleteness: "partial", reason: "report unavailable, changed, denied, or outside this session" }, true); }
 }

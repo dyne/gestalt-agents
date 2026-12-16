@@ -1,7 +1,6 @@
 import { mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { EventEmitter } from "node:events";
 import { request as httpsRequest } from "node:https";
 import Database from "better-sqlite3";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
@@ -163,26 +162,14 @@ describe("production registered response boundary", () => {
     expect(decode(result).chunk).toBeTruthy();
   });
 
-  test("outdated warning is budgeted before measurement; continuation JSON stays parseable at 1024 bytes", async () => {
-    const probe = await call("ctx_execute", { language: "shell", code: "printf ''" });
-    const outputLength = 2040 - (size(probe) - Buffer.byteLength("(no output)"));
-    expect(outputLength).toBeGreaterThan(0);
-    vi.mocked(httpsRequest).mockImplementationOnce(((_url: unknown, _options: unknown, callback: (response: EventEmitter) => void) => {
-      const req = new EventEmitter() as any;
-      req.setTimeout = () => req;
-      req.end = () => {
-        const incoming = new EventEmitter(); callback(incoming);
-        incoming.emit("data", Buffer.from('{"version":"999.0.0"}')); incoming.emit("end");
-      };
-      return req;
-    }) as any);
-    await server.refreshLatestVersion();
+  test("measures overflow without registry lookups and keeps continuation JSON parseable at 1024 bytes", async () => {
+    const outputLength = 4096;
     const code = `printf '%0${outputLength}d' 0`;
     const result = await call("ctx_execute", { language: "shell", code });
     expect(size(result)).toBeLessThanOrEqual(2048);
     const summary = decode(result);
     expect(summary.originalBytes).toBeGreaterThan(2048);
-    expect(summary.preview).toContain("outdated");
+    expect(summary.preview).not.toContain("outdated");
     await flush();
     const workspace = join(root, "workspace");
     const db = new Database(resolveSessionDbPath({ projectDir: workspace,
@@ -197,21 +184,19 @@ describe("production registered response boundary", () => {
     const small = await tool.handler(parse({ response_report: summary.overflow.report, response_bytes: 1024 })) as any;
     expect(size(small)).toBeLessThanOrEqual(1024);
     const page = decode(small);
-    expect(page.notice).toContain("outdated");
+    expect(page.notice).toBeUndefined();
     expect(page.chunk).toBeTruthy(); expect(page.nextOffset).toBeGreaterThan(0);
     const continuation = await tool.handler(parse({ response_report: page.report, response_offset: page.nextOffset })) as any;
     expect(size(continuation)).toBeLessThanOrEqual(2048);
-    expect(decode(continuation).notice).toContain("outdated");
+    expect(decode(continuation).notice).toBeUndefined();
     let body = page.chunk + decode(continuation).chunk, offset = decode(continuation).nextOffset;
     while (offset !== null) {
       const next = decode(await tool.handler(parse({ response_report: page.report, response_offset: offset })));
       body += next.chunk; offset = next.nextOffset;
     }
     const retained = JSON.parse(body);
-    expect(retained.content[0].text).toContain("outdated");
+    expect(httpsRequest).not.toHaveBeenCalled();
     expect(retained.content.map((part: any) => part.text).join("\n")).toContain("0".repeat(outputLength));
-    retained.content[0].text = retained.content[0].text.split("\n\n").slice(1).join("\n\n");
-    delete retained.capturedEvidence; // Retained raw evidence is outside the visible envelope.
-    expect(size(retained)).toBeLessThanOrEqual(2048); // Warning alone crossed the boundary.
+    expect(size(retained)).toBeGreaterThan(2048);
   });
 });

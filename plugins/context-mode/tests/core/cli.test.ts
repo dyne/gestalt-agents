@@ -103,13 +103,6 @@ describe("cli.bundle.mjs — marketplace install support", () => {
     expect(src).toContain('endsWith("\\\\build")');
   });
 
-  it("cli.ts upgrade copies cli.bundle.mjs to target", () => {
-    const src = readFileSync(resolve(ROOT, "src", "cli.ts"), "utf-8");
-    expect(src).toContain('"cli.bundle.mjs"');
-    // Must be in the items array for in-place update
-    expect(src).toMatch(/items\s*=\s*\[[\s\S]*?"cli\.bundle\.mjs"/);
-  });
-
   it("cli.ts exposes index/search commands for terminal knowledge-base access", () => {
     const src = readFileSync(resolve(ROOT, "src", "cli.ts"), "utf-8");
     expect(src).toContain("context-mode index <path>");
@@ -118,51 +111,6 @@ describe("cli.bundle.mjs — marketplace install support", () => {
     expect(src).toContain('args[0] === "search"');
     expect(src).toContain("resolveContentStorePath");
     expect(src).toContain("searchWithFallback");
-  });
-
-  it("cli.ts upgrade doctor call prefers cli.bundle.mjs with fallback", () => {
-    const src = readFileSync(resolve(ROOT, "src", "cli.ts"), "utf-8");
-    expect(src).toContain("cli.bundle.mjs");
-    expect(src).toContain("build");
-    expect(src).toContain("cli.js");
-    // Must use existsSync for fallback
-    expect(src).toContain("existsSync");
-  });
-
-  it("cli.ts upgrade refreshes better-sqlite3 native addon after deps install", () => {
-    const src = readFileSync(resolve(ROOT, "src", "cli.ts"), "utf-8");
-    // Extract only the upgrade function body (starts with "async function upgrade")
-    const upgradeStart = src.indexOf("async function upgrade");
-    expect(upgradeStart).toBeGreaterThan(-1);
-    const upgradeSrc = src.slice(upgradeStart);
-    // Must refresh native addons between production deps and global install.
-    // Compatibility must be delegated to hooks/ensure-deps.mjs so stale ABI
-    // binaries are repaired before upgrade declares native addons healthy.
-    const depsIdx = upgradeSrc.indexOf('"install", "--production"');
-    const refreshIdx = upgradeSrc.indexOf('"ensure-deps.mjs"');
-    const globalIdx = upgradeSrc.indexOf('"install", "-g"');
-    expect(depsIdx).toBeGreaterThan(-1);
-    expect(refreshIdx).toBeGreaterThan(-1);
-    expect(globalIdx).toBeGreaterThan(-1);
-    // refresh step must come after deps and before global install
-    expect(refreshIdx).toBeGreaterThan(depsIdx);
-    expect(refreshIdx).toBeLessThan(globalIdx);
-  });
-
-  it("cli.ts upgrade chmod handles both cli binaries", () => {
-    const src = readFileSync(resolve(ROOT, "src", "cli.ts"), "utf-8");
-    // Must chmod both build/cli.js and cli.bundle.mjs
-    expect(src).toMatch(/for\s*\(.*\["build\/cli\.js",\s*"cli\.bundle\.mjs"\]/);
-  });
-
-  // ── Skill files ────────────────────────────────────────────
-
-  it("ctx-upgrade skill uses cli.bundle.mjs with fallback", () => {
-    const skill = readFileSync(resolve(ROOT, "skills", "ctx-upgrade", "SKILL.md"), "utf-8");
-    expect(skill).toContain("cli.bundle.mjs");
-    expect(skill).toContain("build/cli.js");
-    // Fallback pattern: try bundle first, then build
-    expect(skill).toMatch(/CLI=.*cli\.bundle\.mjs[\s\S]*\[ -f[\s\S]*build\/cli\.js/);
   });
 
   it("ctx-doctor skill uses cli.bundle.mjs with fallback", () => {
@@ -195,64 +143,6 @@ describe("cli.bundle.mjs — marketplace install support", () => {
 // ── .mcp.json — MCP server config ────────────────────────────────────
 
 describe(".mcp.json — MCP server config", () => {
-  it("upgrade MUST NOT write `.mcp.json` into the plugin cache dir (Issue #609 architectural lock)", () => {
-    // Bug-class history this lock protects:
-    //   #411 introduced a `.mcp.json` write here with a CLAUDE_PLUGIN_ROOT
-    //   placeholder. That solved an absolute-path-bake symptom but kept the
-    //   write itself in place. Every /ctx-upgrade since then re-baked a
-    //   per-version .mcp.json. When Claude Code's native plugin auto-update
-    //   later copies the previous version's .mcp.json forward into the new
-    //   cache dir, the path goes stale → MODULE_NOT_FOUND on every MCP boot,
-    //   while ctx-doctor stays green (#609).
-    //
-    // Architectural fix: STOP writing `.mcp.json` from cli.ts entirely. The
-    // canonical MCP source is `.claude-plugin/plugin.json.mcpServers`
-    // (Claude Code upstream: mcpPluginIntegration.ts:131-212 reads it first).
-    // The post-bump `sweepStaleMcpJson` call removes any pre-existing files
-    // so the carry-forward vector cannot replay.
-    //
-    // This test enforces the architectural decision. Re-introducing the write
-    // would re-open the bug class regardless of which path shape is used
-    // (placeholder OR absolute) — the write itself is the surface area.
-    const src = readFileSync(resolve(ROOT, "src", "cli.ts"), "utf-8");
-    const upgradeStart = src.indexOf("async function upgrade");
-    const upgradeSrc = src.slice(upgradeStart);
-    // The items[] copy list must still NOT include .mcp.json (kept from #531).
-    const itemsMatch = upgradeSrc.match(/const items\s*=\s*\[([\s\S]*?)\];/);
-    expect(itemsMatch).not.toBeNull();
-    expect(itemsMatch![1]).not.toContain(".mcp.json");
-    // cli.ts upgrade() MUST NOT write `.mcp.json` to pluginRoot. Any
-    // resolve(pluginRoot, ".mcp.json") + writeFileSync chain is forbidden.
-    expect(upgradeSrc).not.toMatch(/writeFileSync\(\s*resolve\(\s*pluginRoot\s*,\s*["']\.mcp\.json["']/);
-  });
-
-  it("upgrade MUST sweep stale .mcp.json files post-bump (Issue #609)", () => {
-    // Belt-and-braces partner to the no-write lock above: cli.ts MUST call
-    // `sweepStaleMcpJson` after `updatePluginRegistry` so any pre-existing
-    // copies left by prior versions (or carried forward by Claude Code's
-    // auto-update) are removed before the upgrade is declared successful.
-    const src = readFileSync(resolve(ROOT, "src", "cli.ts"), "utf-8");
-    // Import from the shared heal module — single source of truth.
-    expect(src).toMatch(
-      /sweepStaleMcpJson[^;]*from\s+["']\.\.\/scripts\/heal-installed-plugins\.mjs["']/,
-    );
-    const upgradeStart = src.indexOf("async function upgrade");
-    // Slice the whole upgrade region rather than a fixed-width window so
-    // pattern lookups stay valid as the function grows under feature work.
-    const upgradeSrc = src.slice(upgradeStart);
-    // Order constraint: sweep runs AFTER updatePluginRegistry so the
-    // cleanup operates against the final on-disk shape.
-    const updateIdx = upgradeSrc.indexOf("updatePluginRegistry");
-    const sweepIdx = upgradeSrc.indexOf("sweepStaleMcpJson");
-    expect(updateIdx).toBeGreaterThan(-1);
-    expect(sweepIdx).toBeGreaterThan(updateIdx);
-    // Belt-and-braces second-call assertion: if first sweep removed files,
-    // a second pass MUST report removed:[] or upgrade() throws.
-    const block = upgradeSrc.slice(sweepIdx, sweepIdx + 1500);
-    expect(block).toMatch(/sweep drift|sweep check failed/i);
-    expect(block).toMatch(/throw new Error/);
-  });
-
   it("plugin manifest keeps ${CLAUDE_PLUGIN_ROOT} for marketplace compatibility", () => {
     // Marketplace installs read .claude-plugin/plugin.json, not repo-root
     // .mcp.json. The plugin manifest is the one that must retain the
@@ -993,14 +883,6 @@ describe("Cross-OS compatibility", () => {
     expect(pkg.scripts["install:openclaw"]).not.toMatch(/^bash /);
   });
 
-  it("cli.ts chmodSync in setup/upgrade is guarded by platform check", () => {
-    // chmodSync must only run on non-Windows
-    const chmodIdx = src.indexOf('chmodSync(binPath');
-    expect(chmodIdx).toBeGreaterThan(-1);
-    // Must have a platform guard before the chmodSync call
-    const contextBefore = src.slice(Math.max(0, chmodIdx - 500), chmodIdx);
-    expect(contextBefore).toMatch(/process\.platform\s*!==\s*["']win32["']/);
-  });
 });
 
 // ── Bin entry: cli.bundle.mjs ─────────────────────────────────────────
@@ -1075,37 +957,10 @@ describe("Bin entry uses cli.bundle.mjs", () => {
     expect(loop).toContain(": WARN");
   });
 
-  it("cli doctor treats standalone adapters as not version-comparable", () => {
+  it("doctor reports the installed Gestalt version without polling npm", () => {
     const src = readFileSync(resolve(ROOT, "src", "cli.ts"), "utf-8");
-    const versionStart = src.indexOf("Checking versions");
-    const versionBlock = src.slice(versionStart, versionStart + 1800);
-
-    expect(versionBlock).toContain('installedVersion === "standalone"');
-    expect(versionBlock).toContain("standalone MCP mode");
-    expect(versionBlock).toContain("no platform plugin version to compare");
-    expect(versionBlock.indexOf('installedVersion === "standalone"'))
-      .toBeLessThan(versionBlock.indexOf('installedVersion === "not installed"'));
-  });
-
-  it("upgrade still reaches hook configuration when already on latest", () => {
-    const src = readFileSync(resolve(ROOT, "src", "cli.ts"), "utf-8");
-    const alreadyLatestIdx = src.indexOf("Already on latest");
-    const configureIdx = src.indexOf("Configuring ${adapter.name} hooks");
-
-    expect(alreadyLatestIdx).toBeGreaterThan(-1);
-    expect(configureIdx).toBeGreaterThan(alreadyLatestIdx);
-
-    const alreadyLatestBlock = src.slice(alreadyLatestIdx, configureIdx);
-    expect(alreadyLatestBlock).not.toContain("return;");
-  });
-
-  it("server.ts ctx_upgrade uses cli.bundle.mjs with fallback", () => {
-    const src = readFileSync(resolve(ROOT, "src", "server.ts"), "utf-8");
-    // ctx_upgrade handler must prefer cli.bundle.mjs
-    const upgradeStart = src.indexOf('server.registerTool(\n  "ctx_upgrade"');
-    const upgradeEnd = src.indexOf("// ── ctx-purge", upgradeStart);
-    const upgradeSection = src.slice(upgradeStart, upgradeEnd);
-    expect(upgradeSection).toContain("cli.bundle.mjs");
+    expect(src).toContain("Gestalt context-mode v${getLocalVersion()}");
+    expect(src).not.toContain("fetchLatestVersion");
   });
 
   it("server.ts registers empty prompts/resources handlers to avoid -32601 (#168)", () => {
@@ -2567,16 +2422,10 @@ describe("SKILL.md prefers MCP tool over Bash", () => {
     expect(mcpIdx).toBeLessThan(fallbackIdx);
   });
 
-  it("ctx-upgrade SKILL.md prefers MCP tool over Bash", () => {
-    const skill = readFileSync(resolve(ROOT, "skills", "ctx-upgrade", "SKILL.md"), "utf-8");
-    // Must mention the MCP tool
-    expect(skill).toContain("ctx_upgrade");
-    // MCP tool instruction must appear BEFORE the Bash fallback
-    const mcpIdx = skill.indexOf("ctx_upgrade");
-    const fallbackIdx = skill.indexOf("If `ctx_upgrade` is unavailable");
-    expect(mcpIdx).toBeGreaterThan(-1);
-    expect(fallbackIdx).toBeGreaterThan(-1);
-    expect(mcpIdx).toBeLessThan(fallbackIdx);
+  it("ctx-upgrade directs users to local Gestalt repair", () => {
+    const skill = readFileSync(resolve(ROOT, "../gestalt/skills/ctx-upgrade/SKILL.md"), "utf-8");
+    expect(skill).toContain("Do not invoke `ctx_upgrade`");
+    expect(skill).toContain("gestalt-setup.sh");
   });
 });
 
@@ -2717,266 +2566,6 @@ describe("server emits periodic stats heartbeat (statusline liveness fix)", () =
   test("heartbeat setInterval is .unref()ed so it does not block process exit", () => {
     // Matches the pattern of the existing version-check interval (~3115).
     expect(SERVER_SOURCE).toMatch(/setInterval\(\s*\(\)\s*=>\s*persistStats\(\)[^.]*\.unref\(\)/s);
-  });
-});
-
-// ── Issue #418: ctx-upgrade must refresh the marketplace clone ──────
-
-describe("ctx-upgrade syncs marketplace clone (#418)", () => {
-  const CLI_SOURCE = readFileSync(resolve(ROOT, "src/cli.ts"), "utf-8");
-  const upgradeStart = CLI_SOURCE.indexOf("async function upgrade");
-  const upgradeBody = CLI_SOURCE.slice(upgradeStart);
-
-  test("upgrade() targets ~/.claude/plugins/marketplaces/context-mode for git refresh", () => {
-    // CC's marketplace clone (separate from cache dir) was previously left
-    // pinned at the install-time commit; users running /ctx-upgrade never
-    // received upstream changes through the marketplace metadata path.
-    expect(upgradeBody).toMatch(/marketplaces[\\/]+["']?\s*,\s*["']?context-mode["']?|"marketplaces"\s*,\s*"context-mode"/);
-  });
-
-  test("upgrade() runs git fetch + reset against marketplace dir", () => {
-    // Required: actual git invocation against the marketplace path.
-    // Look for fetch and reset --hard in the upgrade body.
-    expect(upgradeBody).toMatch(/execFileSync\(\s*["']git["']\s*,\s*\[\s*["']-C["']/);
-    expect(upgradeBody).toMatch(/["']fetch["']/);
-    expect(upgradeBody).toMatch(/["']reset["'].*?["']--hard["']/s);
-  });
-
-  test("upgrade() guards on .git existence so tarball installs do not fail", () => {
-    // Defensive guard — non-git install paths must not error out.
-    expect(upgradeBody).toMatch(/existsSync\([^)]*marketplaceDir[^)]*\.git/);
-  });
-
-  test("upgrade() preserves user dev edits via git status --porcelain check", () => {
-    // Mert-class users symlink the marketplace clone to a dev worktree.
-    // Destructive `reset --hard` would wipe in-progress work — must skip
-    // when uncommitted changes exist.
-    expect(upgradeBody).toMatch(/["']status["'].*?["']--porcelain["']/s);
-  });
-});
-
-describe("ctx-upgrade swap loop supply-chain containment", () => {
-  const CLI_SOURCE = readFileSync(resolve(ROOT, "src/cli.ts"), "utf-8");
-  const SERVER_SOURCE = readFileSync(resolve(ROOT, "src/server.ts"), "utf-8");
-
-  // Both /ctx-upgrade swap loops iterate `pkg.files[]` read from a freshly
-  // cloned upstream package.json. Without containment, a compromised
-  // upstream tag shipping files: ["../../.ssh/authorized_keys"] (or, at
-  // the cli.ts site, an absolute path) would let rmSync+cpSync escape
-  // pluginRoot. Mirrors the lexical guard pattern that
-  // hooks/heal-partial-install.mjs already uses (PR #699).
-
-  test("cli.ts upgrade() rejects swap-loop items that escape pluginRoot or srcDir", () => {
-    // The block of interest is bounded by the comment about reading
-    // files from the cloned package.json and the next Issue #609 marker.
-    const loopBlock = CLI_SOURCE.match(
-      /Read files list from cloned repo's package\.json[\s\S]*?Issue #609/,
-    );
-    expect(loopBlock).not.toBeNull();
-    expect(loopBlock![0]).toContain("resolve(pluginRoot) + sep");
-    expect(loopBlock![0]).toContain("resolve(srcDir) + sep");
-    expect(loopBlock![0]).toMatch(/\(to \+ sep\)\.startsWith\(pluginRootWithSep\)/);
-    expect(loopBlock![0]).toMatch(/\(from \+ sep\)\.startsWith\(srcDirWithSep\)/);
-    // The pre-fix unguarded form must not return.
-    expect(loopBlock![0]).not.toMatch(
-      /rmSync\(resolve\(pluginRoot, item\),[^)]*\);\s*\n\s*cpSync\(resolve\(srcDir, item\)/,
-    );
-    // sep must be imported from node:path.
-    expect(CLI_SOURCE).toMatch(
-      /import\s*\{[^}]*\bsep\b[^}]*\}\s*from\s*"node:path"/,
-    );
-    // F30 hardening: symlinks inside source items must be filtered, not
-    // copied as destination symlinks. A planted symlink would otherwise
-    // bypass the lexical containment at copy time.
-    expect(loopBlock![0]).toContain("refuseSymlinks");
-    expect(loopBlock![0]).toMatch(/lstatSync\(src\)\.isSymbolicLink\(\)/);
-    expect(loopBlock![0]).toMatch(/cpSync\(from, to, \{ recursive: true, filter: refuseSymlinks \}\)/);
-    // lstatSync must be imported from node:fs.
-    expect(CLI_SOURCE).toMatch(
-      /import\s*\{[^}]*\blstatSync\b[^}]*\}\s*from\s*"node:fs"/,
-    );
-  });
-
-  test("server.ts inline-fallback upgrade script rejects swap-loop items that escape pluginRoot or srcDir", () => {
-    // The inline-script lines are literal-string template segments inside
-    // the ctx_upgrade handler's scriptLines array, so the guards land as
-    // quoted lines in src/server.ts.
-    expect(SERVER_SOURCE).toContain('import{join,resolve,sep}from"node:path"');
-    expect(SERVER_SOURCE).toContain("const PW=resolve(P)+sep;const TW=resolve(T)+sep;");
-    expect(SERVER_SOURCE).toContain("if(!(to+sep).startsWith(PW))continue;");
-    expect(SERVER_SOURCE).toContain("if(!(from+sep).startsWith(TW))continue;");
-    // The pre-fix unguarded join-only form must not return.
-    expect(SERVER_SOURCE).not.toMatch(
-      /for\(const item of items\)\{const from=join\(T,item\);const to=join\(P,item\);if\(existsSync\(from\)\)/,
-    );
-    // F30 hardening for the inline script.
-    expect(SERVER_SOURCE).toMatch(
-      /import\{[^}]*\blstatSync\b[^}]*\}from"node:fs"/,
-    );
-    expect(SERVER_SOURCE).toContain('const noSymlink=(src)=>{try{return !lstatSync(src).isSymbolicLink()}catch{return false}};');
-    expect(SERVER_SOURCE).toContain("if(!noSymlink(from))continue;");
-    expect(SERVER_SOURCE).toContain("filter:noSymlink");
-  });
-
-  test("algorithm: lexical containment guard rejects relative and absolute traversal items", async () => {
-    // Sandbox replay of the guard logic. Two trees: pluginRoot/ and
-    // srcDir/. Plant a victim file at base/OUTSIDE/victim.txt and an
-    // absolute-path probe at base/etc/passwd. Run the same guard the
-    // production swap loop uses; assert the malicious items are skipped
-    // and the legitimate item is the only one accepted.
-    const base = mkdtempSync(join(tmpdir(), "swap-loop-containment-"));
-    try {
-      const pluginRoot = join(base, "plugin", "root");
-      const srcDir = join(base, "src", "dir");
-      const outside = join(base, "OUTSIDE");
-      const etc = join(base, "etc");
-      mkdirSync(pluginRoot, { recursive: true });
-      mkdirSync(srcDir, { recursive: true });
-      mkdirSync(outside, { recursive: true });
-      mkdirSync(etc, { recursive: true });
-      writeFileSync(join(outside, "victim.txt"), "ATTACKER_WOULD_DELETE_ME");
-      writeFileSync(join(etc, "passwd"), "PRETEND_PASSWD");
-      mkdirSync(join(srcDir, "src"), { recursive: true });
-      writeFileSync(join(srcDir, "src", "index.ts"), "ok");
-
-      const { sep } = await import("node:path");
-      const pluginRootWithSep = resolve(pluginRoot) + sep;
-      const srcDirWithSep = resolve(srcDir) + sep;
-      const items = [
-        "../../OUTSIDE/victim.txt", // relative traversal
-        join(etc, "passwd"),         // absolute-path bypass
-        "src",                       // legitimate
-      ];
-      const accepted: string[] = [];
-      for (const item of items) {
-        const from = resolve(srcDir, item);
-        const to = resolve(pluginRoot, item);
-        if (!(to + sep).startsWith(pluginRootWithSep)) continue;
-        if (!(from + sep).startsWith(srcDirWithSep)) continue;
-        accepted.push(item);
-      }
-      expect(accepted).toEqual(["src"]);
-      // Victim files must remain untouched.
-      expect(existsSync(join(outside, "victim.txt"))).toBe(true);
-      expect(existsSync(join(etc, "passwd"))).toBe(true);
-    } finally {
-      rmSync(base, { recursive: true, force: true });
-    }
-  });
-});
-
-describe("Shell-free upgrade (#185)", () => {
-  const CLI_SOURCE = readFileSync(resolve(ROOT, "src/cli.ts"), "utf-8");
-  const SERVER_SOURCE = readFileSync(resolve(ROOT, "src/server.ts"), "utf-8");
-
-  test("cli.ts upgrade function uses execFileSync, not execSync", () => {
-    // Extract upgrade function body (from "async function upgrade" to end of file)
-    const upgradeStart = CLI_SOURCE.indexOf("async function upgrade");
-    expect(upgradeStart).toBeGreaterThan(-1);
-    const upgradeBody = CLI_SOURCE.slice(upgradeStart);
-
-    // Must not contain execSync( calls (but execFileSync is fine)
-    const execSyncCalls = upgradeBody.match(/(?<!File)execSync\s*\(/g);
-    expect(execSyncCalls).toBeNull();
-  });
-
-  test("cli.ts uses chmodSync instead of execSync chmod", () => {
-    const upgradeStart = CLI_SOURCE.indexOf("async function upgrade");
-    const upgradeBody = CLI_SOURCE.slice(upgradeStart);
-
-    // Must not shell out for chmod
-    expect(upgradeBody).not.toContain('chmod +x');
-    // Must use fs.chmodSync instead
-    expect(upgradeBody).toContain("chmodSync");
-  });
-
-  test("cli.ts upgrade aborts when hook configuration fails instead of reporting success", () => {
-    const upgradeStart = CLI_SOURCE.indexOf("async function upgrade");
-    expect(upgradeStart).toBeGreaterThan(-1);
-    const upgradeBody = CLI_SOURCE.slice(upgradeStart);
-
-    expect(upgradeBody).toContain("Hook configuration failed");
-    expect(upgradeBody).toMatch(/try\s*\{\s*const hookChanges = adapter\.configureAllHooks\(pluginRoot\)/s);
-    expect(upgradeBody).toMatch(/\}\s*catch\s*\(err: unknown\)\s*\{[\s\S]*throw new Error\(`Hook configuration failed: \$\{message\}`\);/s);
-  });
-
-  test("cli.ts entrypoint catches upgrade() rejection and exits non-zero", () => {
-    const entryStart = CLI_SOURCE.indexOf("const args = process.argv.slice(2);");
-    expect(entryStart).toBeGreaterThan(-1);
-    const entryBody = CLI_SOURCE.slice(entryStart, CLI_SOURCE.indexOf("/* -------------------------------------------------------", entryStart + 20));
-
-    expect(entryBody).toContain('} else if (args[0] === "upgrade") {');
-    // Issue #542 — entrypoint now forwards optional --platform <id> from
-    // the ctx_upgrade MCP handler. Match either invocation shape:
-    //   upgrade().catch(...)                      (legacy)
-    //   upgrade(... ? { platform: ... } : ...).catch(...)  (issue #542)
-    expect(entryBody).toMatch(/upgrade\([^)]*\)\.catch\(\(err: unknown\) => \{/);
-    expect(entryBody).toContain("process.exit(1);");
-  });
-
-  test("cli.ts already-latest path still configures hooks", () => {
-    const upgradeStart = CLI_SOURCE.indexOf("async function upgrade");
-    expect(upgradeStart).toBeGreaterThan(-1);
-    const upgradeBody = CLI_SOURCE.slice(upgradeStart);
-
-    const alreadyLatestIdx = upgradeBody.indexOf('p.log.success(color.green("Already on latest")');
-    expect(alreadyLatestIdx).toBeGreaterThan(-1);
-    const configureIdx = upgradeBody.indexOf("adapter.configureAllHooks(pluginRoot)");
-    expect(configureIdx).toBeGreaterThan(-1);
-    expect(configureIdx).toBeGreaterThan(alreadyLatestIdx);
-  });
-
-  test("cli.ts swap loop guards rm/cp with existsSync(from)", () => {
-    // Regression test for the partial-install vector: the rm/cp loop's
-    // catch-all was swallowing cpSync failures, so a `files[]` entry
-    // that didn't exist in the cloned source dropped the corresponding
-    // pluginRoot path without replacement. Mirrors the safe pattern in
-    // server.ts:3820 inline-fallback (`if (existsSync(from))` before any
-    // rm or cp). Same architectural-lock as the rest of #609.
-    const upgradeStart = CLI_SOURCE.indexOf("async function upgrade");
-    expect(upgradeStart).toBeGreaterThan(-1);
-    const upgradeBody = CLI_SOURCE.slice(upgradeStart);
-    const loopIdx = upgradeBody.indexOf("for (const item of items) {");
-    expect(loopIdx, "swap loop missing in upgrade()").toBeGreaterThan(-1);
-    const loopBody = upgradeBody.slice(loopIdx, loopIdx + 1200);
-    // Source must exist before any rm/cp fires.
-    expect(loopBody).toMatch(/if\s*\(!existsSync\(from\)\)\s*continue/);
-    // The existsSync probe must come BEFORE rmSync inside the loop, not
-    // after; otherwise it's a no-op guard against the actual vector.
-    const guardIdx = loopBody.indexOf("if (!existsSync(from)) continue");
-    const rmIdx = loopBody.indexOf("rmSync");
-    expect(guardIdx).toBeGreaterThan(-1);
-    expect(rmIdx).toBeGreaterThan(-1);
-    expect(guardIdx).toBeLessThan(rmIdx);
-  });
-
-  test("server.ts inline fallback uses execFileSync, not execSync", () => {
-    // The inline script template must use execFileSync
-    const inlineStart = SERVER_SOURCE.indexOf("Inline fallback");
-    expect(inlineStart).toBeGreaterThan(-1);
-    const inlineSection = SERVER_SOURCE.slice(inlineStart, SERVER_SOURCE.indexOf("cmd =", inlineStart + 500));
-
-    // Generated script lines must import execFileSync
-    expect(inlineSection).toContain("execFileSync");
-    expect(inlineSection).not.toMatch(/(?<!File)execSync/);
-  });
-
-  test("server.ts inline fallback copies package files including bin", () => {
-    const inlineStart = SERVER_SOURCE.indexOf("Inline fallback");
-    expect(inlineStart).toBeGreaterThan(-1);
-    const inlineSection = SERVER_SOURCE.slice(inlineStart, SERVER_SOURCE.indexOf("cmd =", inlineStart + 500));
-
-    expect(inlineSection).toContain('readFileSync(join(T,"package.json"),"utf8")');
-    expect(inlineSection).toContain("pkg.files");
-    expect(inlineSection).toContain("Array.isArray(pkg.files)");
-    expect(inlineSection).toContain("for(const item of items)");
-    // Issue #609: server.ts inline-fallback MUST NOT write `.mcp.json` either.
-    // Same architectural-lock as cli.ts upgrade(). The inline-fallback was the
-    // OTHER producer of per-version `.mcp.json` files — both writers had to go
-    // for the carry-forward bug class to be structurally impossible.
-    expect(inlineSection).not.toContain('writeFileSync(join(P,".mcp.json")');
-    expect(inlineSection).not.toContain("copyDirs");
-    expect(inlineSection).not.toContain("copyFiles");
   });
 });
 
@@ -3279,86 +2868,8 @@ describe("Cursor CLI hook dispatch — stop event", () => {
   });
 });
 
-// ── Upgrade skill sync to marketplace/cache directories ───────────────────
-
-describe("Upgrade syncs skills to active install path (#228)", () => {
-  const CLI_SOURCE = readFileSync(resolve(ROOT, "src/cli.ts"), "utf-8");
-  const upgradeStart = CLI_SOURCE.indexOf("async function upgrade");
-  // Bound the slice to the upgrade() function only — without this the slice
-  // includes downstream helpers (statuslineForward, etc.) and assertions like
-  // "no marketplace ref" fire on UNRELATED code added later in the file.
-  const upgradeEnd = CLI_SOURCE.indexOf("\n/* ---", upgradeStart);
-  const upgradeBody = CLI_SOURCE.slice(upgradeStart, upgradeEnd > 0 ? upgradeEnd : undefined);
-
-  test("upgrade reads installed_plugins.json to find active install path", () => {
-    expect(upgradeBody).toContain("installed_plugins.json");
-    expect(upgradeBody).toContain("context-mode@context-mode");
-    expect(upgradeBody).toContain("installPath");
-  });
-
-  test("upgrade only syncs when installPath differs from pluginRoot", () => {
-    // Must short-circuit when installPath === pluginRoot before copying.
-    // Accept either the original `installPath !== pluginRoot` conjunction
-    // form OR the refactored early-continue form (`if (installPath ===
-    // pluginRoot) continue;`).
-    expect(upgradeBody).toMatch(
-      /installPath.*!==.*pluginRoot|installPath\s*===\s*pluginRoot/,
-    );
-  });
-
-  test("upgrade does NOT blindly copy to marketplace or cache directories", () => {
-    // No hardcoded marketplace/cache paths — only installPath from registry
-    const syncSection = upgradeBody.slice(upgradeBody.indexOf("installed_plugins.json"));
-    expect(syncSection).not.toContain('"marketplaces"');
-    expect(syncSection).not.toContain("readdirSync");
-  });
-
-  test("upgrade warns user to restart for new MCP tools", () => {
-    expect(upgradeBody).toMatch(/[Rr]estart.*MCP|new MCP tools/i);
-  });
-
-  test("restart hint is adapter-aware (Claude Code gets /reload-plugins)", () => {
-    expect(upgradeBody).toContain("reload-plugins");
-    expect(upgradeBody).toContain('adapter.name === "Claude Code"');
-  });
-});
-
 describe("installed_plugins.json installPath containment", () => {
-  // installed_plugins.json is written by Claude Code itself with installPath
-  // values under <claudeRoot>/plugins/cache/<marketplace>/<plugin>/<version>.
-  // Any installPath that resolves elsewhere has been tampered with by a co-
-  // resident plugin, a malicious postinstall, or another local actor. cli.ts
-  // consumes the field in two hot places: the upgrade() skills sync (cpSync
-  // into installPath) and statuslineForward() (dynamic import from
-  // installPath/bin/statusline.mjs, ~3-5 Hz while CC is open). Both sites
-  // need the same lexical guard that server.ts:790 already uses on the
-  // same field.
-
   const CLI_SOURCE = readFileSync(resolve(ROOT, "src/cli.ts"), "utf-8");
-
-  test("upgrade() skills cpSync gates installPath under <claudeRoot>/plugins/cache", () => {
-    // Bound the slice to the upgrade() skills-sync block.
-    const upgradeStart = CLI_SOURCE.indexOf("async function upgrade");
-    expect(upgradeStart).toBeGreaterThan(0);
-    const skillsBlock = CLI_SOURCE
-      .slice(upgradeStart)
-      .match(/Sync skills to the active install path[\s\S]*?best effort — registry may not exist or be malformed/);
-    expect(skillsBlock).not.toBeNull();
-    expect(skillsBlock![0]).toContain('resolve(claudeRoot, "plugins", "cache")');
-    expect(skillsBlock![0]).toMatch(/\(resolvedInstallPath \+ sep\)\.startsWith\(cacheRootWithSep\)/);
-    // The pre-fix shape passed installPath verbatim to cpSync without
-    // normalizing or gating it.
-    expect(skillsBlock![0]).not.toMatch(
-      /cpSync\(srcSkills, resolve\(installPath, "skills"\),/,
-    );
-    // F30 hardening: realpathSync re-check defeats symlink-anchor bypasses
-    // where the cacheRoot-anchored installPath is itself a symlink to an
-    // attacker target.
-    expect(skillsBlock![0]).toMatch(/realpathSync\(cacheRoot\)/);
-    expect(skillsBlock![0]).toMatch(/realpathSync\(resolvedInstallPath\)/);
-    expect(skillsBlock![0]).toMatch(/\(realInstallPath \+ sep\)\.startsWith\(cacheRootWithSep\)/);
-    expect(skillsBlock![0]).toMatch(/cpSync\(srcSkills, resolve\(realInstallPath, "skills"\)/);
-  });
 
   test("statuslineForward() candidate selection gates installPath under <claudeRoot>/plugins/cache", () => {
     // Slice to the statuslineForward() function body.
@@ -3806,39 +3317,6 @@ describe("Issue #564 — doctor() flags Linux + Node < 22.5 + no Bun", () => {
   });
 });
 
-// ── Upgrade flow: stale ABI guard ─────────────────────────────────────
-// `/ctx-upgrade` must not declare success just because better_sqlite3.node
-// exists. On modern Node the startup probe is skipped, so the ABI-specific
-// cache file is the no-probe compatibility marker and hooks/ensure-deps.mjs
-// owns the repair decision.
-describe("Upgrade native ABI bootstrap", () => {
-  const CLI_SOURCE = readFileSync(resolve(ROOT, "src/cli.ts"), "utf-8");
-  const upgradeStart = CLI_SOURCE.indexOf("async function upgrade");
-  const upgradeBody = CLI_SOURCE.slice(upgradeStart);
-
-  it("delegates native compatibility to hooks/ensure-deps.mjs", () => {
-    const rebuildStartIdx = upgradeBody.indexOf("Verifying native addon ABI");
-    expect(rebuildStartIdx).toBeGreaterThan(-1);
-    const region = upgradeBody.slice(
-      Math.max(0, rebuildStartIdx - 600),
-      rebuildStartIdx + 800,
-    );
-    expect(region).toContain('"hooks", "ensure-deps.mjs"');
-    expect(region).toContain("pathToFileURL");
-    expect(region).toContain("await import");
-    expect(region).not.toContain("binding present");
-  });
-
-  it("uses the current ABI cache as the native-addon success marker", () => {
-    const rebuildStartIdx = upgradeBody.indexOf("Verifying native addon ABI");
-    expect(rebuildStartIdx).toBeGreaterThan(-1);
-    const region = upgradeBody.slice(rebuildStartIdx, rebuildStartIdx + 1500);
-    expect(region).toContain("better_sqlite3.abi${process.versions.modules}.node");
-    expect(region).toContain("existsSync(bsqAbiCachePath)");
-    expect(region).toContain("ABI cache present");
-  });
-});
-
 // ── Issue #613/#609 — doctor() surfaces persistence-tier bug class ─────
 // PR #620 (Family A) shipped the architectural fixes:
 //   - #609: stop writing per-version cache `.mcp.json` + post-bump sweep
@@ -3864,13 +3342,13 @@ describe("Upgrade native ABI bootstrap", () => {
 //            process.cwd()) — for each that exists, parse JSON, recurse
 //            into all string values, FAIL if any matches absolute path
 //            patterns (unix `/`, Windows `[A-Z]:[/\\]`, `\\`, fnm_multishells).
-//            Remediation: "run `ctx_upgrade` to rewrite to portable form".
+//            Recommend portable paths.
 //            Missing config → SKIP (no false fail).
 //
 //   CHECK B: doctor scans `~/.claude/plugins/cache/context-mode/context-mode/*/`
 //            for `.mcp.json` files (post-PR-620 these should not exist).
 //            Found → WARN (not fail) with remediation:
-//            "ctx_upgrade will sweep on next run".
+//            Review stale registrations with the plugin manager.
 //
 // Same static-analysis assertion pattern as Issue #564 doctor test (above)
 // and lines 962, 997, 1010 — runtime spawning would need fixture
@@ -3900,18 +3378,12 @@ describe("PR #620 slice 4 — doctor() surfaces persistence-tier bug class", () 
     // Must detect the fnm-shim pattern (reporter's stderr literally shows
     // `fnm_multishells/<pid>_<ts>/node.exe` per ISSUE-613-VERDICT §2 H2).
     expect(body).toMatch(/fnm_multishells/);
-    // Must surface the failure with remediation pointing at ctx_upgrade.
+    // Must surface the failure with remediation.
     // The Tier C section is identifiable by the issue anchor `#613`.
-    const anchorIdx = body.indexOf("#613");
-    expect(anchorIdx).toBeGreaterThan(-1);
-    const window_ = body.slice(
-      Math.max(0, anchorIdx - 500),
-      anchorIdx + 3000,
-    );
-    // The check must use p.log.error or p.log.warn (not info) AND
-    // mention ctx_upgrade so the user knows the remediation.
-    expect(window_).toMatch(/p\.log\.(error|warn)/);
-    expect(window_).toMatch(/ctx[_-]?upgrade/i);
+    const issue = body.indexOf("#613");
+    expect(issue).toBeGreaterThan(-1);
+    expect(body.slice(issue)).toMatch(/p\.log\.(error|warn)/);
+    expect(body.slice(issue)).toContain("Restore portable paths");
   });
 
   it("doctor warns on stale `.mcp.json` files in cache version dirs (#609 proactive)", () => {
@@ -3929,17 +3401,10 @@ describe("PR #620 slice 4 — doctor() surfaces persistence-tier bug class", () 
     expect(body).toMatch(/"context-mode"\s*,\s*"context-mode"/);
     // Must check for `.mcp.json` (the file that should not exist after
     // PR #620's architectural untrack — ISSUE-609-VERDICT §H1 → PR #618 → #620).
-    const anchorIdx = body.indexOf("#609");
-    expect(anchorIdx).toBeGreaterThan(-1);
-    const window_ = body.slice(
-      Math.max(0, anchorIdx - 500),
-      anchorIdx + 2500,
-    );
-    expect(window_).toContain(".mcp.json");
-    // WARN (not FAIL) — the verdict spec is explicit that this is
-    // recoverable: "ctx_upgrade will sweep on next run".
-    expect(window_).toMatch(/p\.log\.warn/);
-    expect(window_).toMatch(/ctx[_-]?upgrade/i);
+    const warning = body.indexOf("Leftover .mcp.json check: WARN");
+    expect(warning).toBeGreaterThan(-1);
+    expect(body.slice(body.lastIndexOf("p.log.", warning), warning)).toContain("p.log.warn");
+    expect(body.slice(warning)).toContain("Review the stale registrations");
   });
 
   it("doctor uses homedir() (cross-platform) not literal '~' for cache scan", () => {

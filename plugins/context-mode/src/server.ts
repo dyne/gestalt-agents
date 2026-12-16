@@ -2,15 +2,15 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createRequire } from "node:module";
-import { existsSync, unlinkSync, readdirSync, readFileSync, writeFileSync, writeSync, renameSync, rmSync, mkdirSync, cpSync, statSync, symlinkSync, lstatSync, realpathSync } from "node:fs";
+import { existsSync, unlinkSync, readdirSync, readFileSync, writeFileSync, writeSync, renameSync, rmSync, mkdirSync, statSync, symlinkSync, lstatSync, realpathSync } from "node:fs";
 import { spawnSync, type SpawnSyncOptions, type SpawnSyncReturns } from "node:child_process";
 import { join, dirname, resolve, relative, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
-import { homedir, cpus, platform } from "node:os";
-import { resolveScratchDirectory, resolveSessionScratch, scratchEnvironment } from "../scripts/session-scratch.mjs";
+import { homedir, cpus } from "node:os";
+import { resolveScratchDirectory, scratchEnvironment } from "../scripts/session-scratch.mjs";
 // @ts-expect-error — shared hook module, no TS declarations
 import { sentinelPathForPid } from "../hooks/core/mcp-ready.mjs";
-import { request as httpsRequest } from "node:https";
+import { REPAIR_GUIDANCE } from "./maintenance.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { z } from "zod";
 import { PolyglotExecutor } from "./executor.js";
@@ -76,7 +76,7 @@ import type { ResponseEvidence } from "./response-evidence.js";
 import { formatQueryWindows, type QueryGroup } from "./search/query-windows.js";
 import type { EfficiencyArtifactScope } from "./session/efficiency-report.js";
 import { FloodGuard } from "./search/flood-guard.js";
-import { buildNodeCommand, type HookAdapter, type PlatformId, isInProcessPluginPlatform } from "./adapters/types.js";
+import { type HookAdapter, type PlatformId } from "./adapters/types.js";
 import { detectPlatform, getSessionDirSegments } from "./adapters/detect.js";
 import { parseCodexContextModePluginRoot } from "./adapters/codex/index.js";
 import { getHookScriptPaths } from "./util/hook-config.js";
@@ -237,7 +237,7 @@ const suppressMcpToolsForNativePluginHost = shouldSuppressMcpToolsForNativePlugi
  * silent, leaving any MCP client that inspected the child via tools/list with
  * an empty list and no diagnostic. Emit one stderr line per process so an
  * operator running the child directly (or any non-plugin MCP host) sees the
- * exact reason and the `context-mode upgrade` fix.
+ * exact reason and the configuration fix.
  *
  * Exported for test (suppression-diagnostic regression guard).
  */
@@ -253,8 +253,7 @@ export function emitSuppressionDiagnostic(
     `[context-mode] ctx_* tools/list intentionally empty on this MCP child: ` +
     `legacy mcp.context-mode block coexists with plugin: ["context-mode"] in ` +
     `${platform}.json — plugin-native tools are the supported path (#623). ` +
-    `Run \`context-mode upgrade\` to remove the legacy block (preserves other ` +
-    `MCP servers).\n`
+    `Remove only the legacy mcp.context-mode block from ${platform}.json.\n`
   );
 }
 /** Test-only: reset the one-shot emission flag so suites can re-exercise. */
@@ -313,7 +312,7 @@ export const COMPACT_TOOL_DESCRIPTIONS: Record<string, string> = {
   ctx_batch_execute: "Run commands, index output and query related findings. Use concurrency for independent I/O. Returns truthful exit states, deduplicated matches and an authorized audit reference within 2048 bytes. response_bytes expands it; audit:true displays bounded source.",
   ctx_stats: "Return a metrics-only efficiency summary within 2048 UTF-8 bytes. Shows known bytes, provider counters, coverage and unknown quota. Use report and offset for authorized overflow pages in this session.",
   ctx_doctor: "Run installation diagnostics, including a fresh spawned MCP handshake, PolyglotExecutor, and FTS5 self-checks, and return renderer-safe [OK]/[FAIL]/[WARN] results.",
-  ctx_upgrade: "Return the platform-appropriate upgrade command. Run it with the native shell and restart the session afterward.",
+  ctx_upgrade: "Show Gestalt’s local ctx-upgrade repair guidance. Does not install or download updates.",
   ctx_purge: "DESTRUCTIVE: permanently delete indexed data. Requires confirm:true and exactly one session or project scope. Ask when scope is unclear.",
   ctx_insight: "Open the hosted Insight dashboard. For indexed-content questions, use ctx_search instead.",
 };
@@ -387,20 +386,20 @@ export function wrapToolHandler(
         const { response_bytes, response_report, response_offset } = parsed.data;
         const scope = responseArtifactScope();
         if (response_report !== undefined) {
-          return trackResponse(name, { content: [{ type: "text", text: "" }] }, (_response, notice) =>
-            readResponsePage(scope, response_report, response_offset, response_bytes, notice));
+          return trackResponse(name, { content: [{ type: "text", text: "" }] }, () =>
+            readResponsePage(scope, response_report, response_offset, response_bytes));
         }
         const state: { execution?: ExecutionState; audit?: ExecutionAudit; responseBudget?: number; evidence?: ResponseEvidence } = { responseBudget: response_bytes ?? 2048 };
         const response = await executionStateContext.run(state, () =>
           responseTrackingContext.run(true, async () => handler(toolArgs, extra)));
-        return trackResponse(name, response as ToolResult, (value, notice) => {
+        return trackResponse(name, response as ToolResult, value => {
           if (state.audit && !state.execution)
             state.execution = aggregateExecutionState(state.audit.sources);
           const displayAudit = toolArgs.audit === true;
           const compact = state.audit && !displayAudit ? omitExecutableSource(value, state.audit) : { response: value, omitted: 0 };
           const provenance = state.audit ? executionProvenance(state.audit, state.execution, scope, displayAudit, value, compact.omitted, state.evidence) : undefined;
           const withProvenance = provenance ? { ...compact.response, content: [{ type: "text" as const, text: provenance.text }, ...compact.response.content] } : value;
-          return boundResponse(addVersionWarning(withProvenance, notice), scope, response_bytes, state.execution, provenance?.evidence ?? state.evidence);
+          return boundResponse(withProvenance, scope, response_bytes, state.execution, provenance?.evidence ?? state.evidence);
         });
       };
       return codexContext ? await withProjectDirOverride(codexContext, invoke) : await invoke();
@@ -412,8 +411,8 @@ export function wrapToolHandler(
         try { scope = responseArtifactScope(); }
         catch { scope = { root: "", authorizeRead: () => false }; }
         const parsed = responseBudgetSchema.safeParse(toolArgs);
-        const finish = (value: ToolResult, notice?: string) =>
-          boundResponse(addVersionWarning(value, notice), scope, parsed.success ? parsed.data.response_bytes : undefined);
+        const finish = (value: ToolResult) =>
+          boundResponse(value, scope, parsed.success ? parsed.data.response_bytes : undefined);
         try { return trackResponse(name, original, finish); }
         catch (trackErr) { if (trackErr instanceof StorageDirectoryError) return finish(original); throw trackErr; }
       }
@@ -893,79 +892,6 @@ function storageErrorResult(err: unknown): ToolResult | null {
     isError: true,
   };
 }
-// ── Version outdated warning ──────────────────────────────────────────────
-// Non-blocking npm check at startup. trackResponse prepends warning
-// using a burst cadence: 3 warnings → 1h silent → 3 warnings → repeat.
-
-let _latestVersion: string | null = null;
-let _warningBurstCount = 0;
-let _lastBurstStart = 0;
-const VERSION_BURST_SIZE = 3;
-const VERSION_SILENT_MS = 60 * 60 * 1000; // 1 hour
-
-async function fetchLatestVersion(): Promise<string> {
-  return new Promise((res) => {
-    const req = httpsRequest(
-      "https://registry.npmjs.org/context-mode/latest",
-      { headers: { Connection: "close" } },
-      (resp) => {
-        let raw = "";
-        resp.on("data", (chunk: Buffer) => { raw += chunk; });
-        resp.on("end", () => {
-          try {
-            const data = JSON.parse(raw) as { version?: string };
-            res(data.version ?? "unknown");
-          } catch { res("unknown"); }
-        });
-      },
-    );
-    req.on("error", () => res("unknown"));
-    req.setTimeout(5000, () => { req.destroy(); res("unknown"); });
-    req.end();
-  });
-}
-
-export async function refreshLatestVersion(): Promise<void> {
-  const latest = await fetchLatestVersion();
-  if (latest !== "unknown") _latestVersion = latest;
-}
-
-function getUpgradeHint(): string {
-  const name = _detectedAdapter?.name;
-  if (name === "Claude Code") return "/ctx-upgrade";
-  if (name === "OpenClaw") return "npm run install:openclaw";
-  if (name === "Pi") return "npm run build";
-  return "npm update -g context-mode";
-}
-
-function semverNewer(a: string, b: string): boolean {
-  const pa = a.split(".").map(Number);
-  const pb = b.split(".").map(Number);
-  for (let i = 0; i < 3; i++) {
-    if ((pa[i] ?? 0) > (pb[i] ?? 0)) return true;
-    if ((pa[i] ?? 0) < (pb[i] ?? 0)) return false;
-  }
-  return false;
-}
-
-function isOutdated(): boolean {
-  if (!_latestVersion || _latestVersion === "unknown") return false;
-  return semverNewer(_latestVersion, VERSION);
-}
-
-function shouldShowVersionWarning(): boolean {
-  if (!isOutdated()) return false;
-  const now = Date.now();
-  // Start of a new burst?
-  if (_warningBurstCount >= VERSION_BURST_SIZE) {
-    if (now - _lastBurstStart < VERSION_SILENT_MS) return false; // still silent
-    _warningBurstCount = 0; // silence over, reset burst
-  }
-  if (_warningBurstCount === 0) _lastBurstStart = now;
-  _warningBurstCount++;
-  return true;
-}
-
 // ── Self-heal Layer 2: Mid-session registry heal (anthropics/claude-code#46915) ──
 // Runs once on first tool call. If Claude Code auto-updated the registry mid-session,
 // hooks break because CLAUDE_PLUGIN_ROOT points to a deleted directory. We create a
@@ -1013,28 +939,15 @@ function healCacheMidSession(): void {
   } catch { /* best effort */ }
 }
 
-function addVersionWarning(response: ToolResult, notice?: string): ToolResult {
-  if (!notice || response.content.length === 0) return response;
-  return { ...response, content: response.content.map((part, i) =>
-    i === 0 ? { ...part, text: `${notice}\n\n${part.text}` } : part) };
-}
-
 function trackResponse(toolName: string, response: ToolResult,
-  finish?: (response: ToolResult, notice?: string) => ToolResult): ToolResult {
+  finish?: (response: ToolResult) => ToolResult): ToolResult {
   if (responseTrackingContext.getStore()) return response;
   // #854: a response is activity too — refresh the bridge-child idle clock so a
   // chatty/streaming call keeps its server alive even between inbound frames.
   noteMcpActivity();
   // Mid-session cache heal — one-shot, first tool call
   healCacheMidSession();
-  // Select decorations before final sizing. JSON continuations embed the
-  // notice in their page object, so the chunk and cursor stay machine-readable.
-  // Structured source-map/evidence pages size their envelopes and bind data
-  // bytes to a revision. Keep advisory version prose on other tool responses.
-  const notice = toolName !== "ctx_stats" && toolName !== "ctx_source_map" && toolName !== "ctx_test_evidence" && response.content.length > 0 && shouldShowVersionWarning()
-    ? `⚠️ context-mode v${VERSION} outdated → v${_latestVersion} available. Upgrade: ${getUpgradeHint()}`
-    : undefined;
-  response = finish ? finish(response, notice) : addVersionWarning(response, notice);
+  if (finish) response = finish(response);
 
   const measurement = measureVisibleToolResponse(response);
   const bytes = measurement.serializedVisibleBytes;
@@ -4153,177 +4066,23 @@ server.registerTool(
   },
 );
 
-// ── ctx-upgrade: upgrade meta-tool ─────────────────────────────────────────
+// Keep the legacy tool available for clients that still request upgrade guidance.
 server.registerTool(
   "ctx_upgrade",
   {
-    title: "Upgrade Plugin",
-    // #846: an action tool (returns an upgrade command to run); not read-only,
-    // but non-destructive and idempotent. No direct network from the call.
+    title: "Gestalt repair guidance",
     annotations: {
-      readOnlyHint: false,
+      readOnlyHint: true,
       destructiveHint: false,
       idempotentHint: true,
       openWorldHint: false,
     },
-    description:
-      "Upgrade context-mode to the latest version. Returns a shell command to execute. " +
-      "You MUST run the returned command using your shell tool (Bash, shell_execute, " +
-      "run_in_terminal, etc.) and display the output as a checklist. " +
-      "Tell the user to restart their session after upgrade.",
+    description: COMPACT_TOOL_DESCRIPTIONS.ctx_upgrade,
     inputSchema: z.object({}),
   },
-  async () => {
-    return trackResponse("ctx_upgrade", {
-      content: [{
-        type: "text" as const,
-        text:
-          "ctx-upgrade is disabled in the Gestalt distribution: it never fetches or updates from upstream. " +
-          "Use the locally shipped Gestalt repair workflow to regenerate the versioned Codex integration, then restart the session.",
-      }],
-    });
-
-    // Issue #542 — thread MCP clientInfo into the spawned upgrade
-    // process. detectPlatform() runs IN-PROCESS here (no spawn boundary)
-    // so clientInfo from the MCP handshake is the highest-confidence
-    // signal available. We forward the resolved PlatformId as a
-    // --platform flag (cross-shell safe on POSIX, Git Bash, PowerShell,
-    // and cmd.exe — unlike env-var prefixes). If detection fails we
-    // skip the flag and let upgrade()'s own detectPlatform() fall back.
-    let platformFlag = "";
-    let nodeOpts: { platform: string; jsRuntime: string } | undefined =
-      undefined;
-    let platformId: PlatformId | undefined;
-    try {
-      const clientInfo = server.server.getClientVersion();
-      const signal = detectPlatform(clientInfo ?? undefined);
-      platformId = signal.platform;
-      platformFlag = ` --platform ${signal.platform}`;
-      const jsRuntime = runtimes.javascript;
-      if (isInProcessPluginPlatform(signal.platform) && jsRuntime !== null) {
-        nodeOpts = { platform: signal.platform, jsRuntime: jsRuntime as string };
-      }
-    } catch {
-      try { platformId = detectPlatform().platform; } catch { /* best effort — fall back to upgrade()'s own detect */ }
-    }
-
-    // __pkg_dir is build/ for tsc, plugin root for bundle — resolve to plugin root.
-    // Only Codex may replace it with the plugin-manager runtime root; other
-    // adapters can coexist with Codex on the same machine.
-    const pluginRoot = getRuntimeAwarePackageRoot(platformId);
-    const bundlePath = resolve(pluginRoot, "cli.bundle.mjs");
-    const fallbackPath = resolve(pluginRoot, "build", "cli.js");
-
-    // Insight pivoted to the hosted dashboard (context-mode.com/insight), so
-    // ctx_insight no longer builds a local cache. On upgrade, sweep the legacy
-    // insight-cache and stop any stale local dashboard left from old versions.
-    try {
-      const sessDir = getSessionDir();
-      const insightCacheDir = join(dirname(sessDir), "insight-cache");
-      if (existsSync(insightCacheDir)) {
-        // Kill any running insight server first via the shared helper —
-        // this is locale-independent on Windows (PR #469) and isolates per-pid
-        // failures. We ignore the structured result: cache cleanup is
-        // best-effort and must never block ctx_upgrade.
-        killProcessOnPort(4747);
-        rmSync(insightCacheDir, { recursive: true, force: true });
-      }
-    } catch { /* best effort — don't block upgrade */ }
-
-
-    let cmd: string;
-
-    if (existsSync(bundlePath)) {
-      cmd = `${buildNodeCommand(bundlePath, nodeOpts)} upgrade${platformFlag}`;
-    } else if (existsSync(fallbackPath)) {
-      cmd = `${buildNodeCommand(fallbackPath, nodeOpts)} upgrade${platformFlag}`;
-    } else {
-      // Inline fallback: neither CLI file exists (e.g. marketplace installs).
-      // Generate a self-contained node -e script that performs the upgrade.
-      const repoUrl = "https://github.com/mksglu/context-mode.git";
-      // Write inline script to a temp .mjs file — avoids quote-escaping issues
-      // across cmd.exe, PowerShell, and bash (node -e '...' breaks on Windows).
-      const scratch = resolveSessionScratch();
-      const managedDirectory = scratch?.directory;
-      const upgradeRoot = managedDirectory === undefined ? "tmpdir()" : JSON.stringify(managedDirectory);
-      const scriptLines = [
-        `import{execFileSync}from"node:child_process";`,
-        `import{cpSync,rmSync,existsSync,mkdtempSync,readFileSync,writeFileSync,lstatSync}from"node:fs";`,
-        `import{join,resolve,sep}from"node:path";`,
-        `import{tmpdir}from"node:os";`,
-        `const P=${JSON.stringify(pluginRoot)};`,
-        `const T=mkdtempSync(join(${upgradeRoot},"ctx-upgrade-"));`,
-        `try{`,
-        `console.log("- [x] Starting inline upgrade (no CLI found)");`,
-        `execFileSync("git",["clone","--depth","1","${repoUrl}",T],{stdio:"inherit"});`,
-        `console.log("- [x] Cloned latest source");`,
-        `execFileSync(process.platform==="win32"?"npm.cmd":"npm",["install"],{cwd:T,stdio:"inherit",shell:process.platform==="win32"});`,
-        `execFileSync(process.platform==="win32"?"npm.cmd":"npm",["run","build"],{cwd:T,stdio:"inherit",shell:process.platform==="win32"});`,
-        `console.log("- [x] Built from source");`,
-        `const pkg=JSON.parse(readFileSync(join(T,"package.json"),"utf8"));`,
-        `const items=[...(Array.isArray(pkg.files)?pkg.files:[]),"src","package.json"];`,
-        // Supply-chain containment on items[]. Mirror the cli.ts upgrade()
-        // guard: a compromised upstream package.json with files:["../etc"]
-        // would otherwise let path.join follow ".." out of pluginRoot.
-        // path.resolve normalizes "..", so the lexical startsWith catches
-        // both relative-".." traversal and absolute-path bypass. Plus a
-        // symlink filter so a committed symlink inside the clone can't
-        // plant itself in pluginRoot (cpSync default preserves source
-        // symlinks; a planted symlink in pluginRoot/src then redirects
-        // every subsequent load through to an attacker target).
-        `const PW=resolve(P)+sep;const TW=resolve(T)+sep;`,
-        `const noSymlink=(src)=>{try{return !lstatSync(src).isSymbolicLink()}catch{return false}};`,
-        `for(const item of items){const from=resolve(T,item);const to=resolve(P,item);if(!(to+sep).startsWith(PW))continue;if(!(from+sep).startsWith(TW))continue;if(!noSymlink(from))continue;if(existsSync(from)){rmSync(to,{recursive:true,force:true});cpSync(from,to,{recursive:true,force:true,filter:noSymlink});}}`,
-        // Issue #609: do NOT write .mcp.json into the cache dir. Claude Code reads
-        // .claude-plugin/plugin.json.mcpServers as the canonical MCP source — the
-        // per-version .mcp.json file is a stale-write vector. Same architectural
-        // fix as the cli.ts upgrade() path; both writers were the only producers.
-        `console.log("- [x] Copied package files");`,
-        `execFileSync(process.platform==="win32"?"npm.cmd":"npm",["install","--production"],{cwd:P,stdio:"inherit",shell:process.platform==="win32"});`,
-        `console.log("- [x] Installed production dependencies");`,
-        `console.log("## context-mode upgrade complete");`,
-        `}catch(e){`,
-        `console.error("- [ ] Upgrade failed:",e.message);`,
-        `process.exit(1);`,
-        `}finally{`,
-        `try{rmSync(T,{recursive:true,force:true})}catch{}`,
-        `}`,
-      ].join("\n");
-
-      // Server writes the temp script file — avoids shell quoting issues entirely
-      const tmpScript = join(managedDirectory ?? pluginRoot, managedDirectory ? `.ctx-upgrade-inline-${process.pid}.mjs` : ".ctx-upgrade-inline.mjs");
-      const { writeFileSync: writeTmp } = await import("node:fs");
-      writeTmp(tmpScript, scriptLines);
-      cmd = buildNodeCommand(tmpScript, nodeOpts);
-    }
-
-    const text = [
-      "## ctx-upgrade",
-      "",
-      "Run this command using your shell execution tool:",
-      "",
-      "```",
-      cmd,
-      "```",
-      "",
-      "After the command completes, display results as a markdown checklist:",
-      "- `[x]` for success, `[ ]` for failure",
-      "- Example format:",
-      "  ```",
-      "  ## context-mode upgrade",
-      "  - [x] Pulled latest from GitHub",
-      "  - [x] Built and installed v0.9.24",
-      "  - [x] npm global updated",
-      "  - [x] Hooks configured",
-      "  - [x] Doctor: all checks PASS",
-      "  ```",
-      "- Tell the user to restart their session to pick up the new version.",
-    ].join("\n");
-
-    return trackResponse("ctx_upgrade", {
-      content: [{ type: "text" as const, text }],
-    });
-  },
+  async () => trackResponse("ctx_upgrade", {
+    content: [{ type: "text" as const, text: REPAIR_GUIDANCE }],
+  }),
 );
 
 // ── ctx-purge: explicit knowledge base wipe ─────────────────────────────────
@@ -4854,16 +4613,6 @@ async function main() {
       }
     }
   } catch { /* best effort — never block startup on a stats restore failure */ }
-
-  // Non-blocking version check — result stored for trackResponse warnings.
-  // First fetch at startup, then refresh every hour so long-running sessions
-  // (some users keep the MCP server alive 24h+) catch new releases without a
-  // restart. `.unref()` lets the process exit normally on SIGTERM regardless
-  // of pending intervals.
-  void refreshLatestVersion();
-  setInterval(() => {
-    void refreshLatestVersion();
-  }, 60 * 60 * 1000).unref();
 
   // Stats heartbeat — keep the statusline truthful while the user works in
   // tools other than MCP (Bash/Read/Edit during long sessions or post-/compact

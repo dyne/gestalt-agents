@@ -17,6 +17,11 @@ manifest and runtime package carry the current version.
 - Retired the import script and upstream comparison. The plugin links to
   Gestalt's maintained source and retains the original author and license.
   Release checks compare local source before and after the version bump.
+- Removed the standalone self-updater, the MCP fallback installer and the npm
+  version poll from the server and diagnostics. Both upgrade entrypoints now
+  explain local Gestalt repair. Replaced self-update tests with checks for
+  offline operation, repair guidance and response accounting without update
+  notices.
 
 - Aligns Codex's routing template, live session and child reminder, and HTTP
   redirect guidance. Silent downloads to an explicit file use native

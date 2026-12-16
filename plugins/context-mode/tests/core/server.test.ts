@@ -2259,25 +2259,11 @@ if (LIVE) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// ctx_upgrade: inline fallback for missing CLI files
-// ═══════════════════════════════════════════════════════════════════════════
+// Gestalt repair guidance and local diagnostics
+describe("Gestalt context-mode maintenance", () => {
+  const serverSrc = readFileSync(resolve(__dirname, "../../src/server.ts"), "utf-8");
 
-describe("ctx_upgrade tool: inline fallback for missing CLI", () => {
-  const serverSrc = readFileSync(
-    resolve(__dirname, "../../src/server.ts"),
-    "utf-8",
-  );
-  const packageJson = JSON.parse(
-    readFileSync(resolve(__dirname, "../../package.json"), "utf-8"),
-  );
-
-  test("tries cli.bundle.mjs first", () => {
-    expect(serverSrc).toContain("cli.bundle.mjs");
-    // The bundle path should be checked before fallback
-    expect(serverSrc).toMatch(/existsSync\(bundlePath\)/);
-  });
-
-  test("ctx_doctor and ctx_upgrade prefer the Codex plugin manager runtime root only for Codex", () => {
+  test("ctx_doctor prefers the Codex plugin manager runtime root only for Codex", () => {
     expect(serverSrc).toContain("parseCodexContextModePluginRoot");
     expect(serverSrc).toContain("function resolveCodexRuntimePluginRoot");
     expect(serverSrc).toContain("function getRuntimeAwarePackageRoot");
@@ -2295,93 +2281,7 @@ describe("ctx_upgrade tool: inline fallback for missing CLI", () => {
       serverSrc.indexOf('server.registerTool(\n  "ctx_doctor"'),
       serverSrc.indexOf('server.registerTool(\n  "ctx_upgrade"'),
     );
-    const upgradeBody = serverSrc.slice(
-      serverSrc.indexOf('server.registerTool(\n  "ctx_upgrade"'),
-      serverSrc.indexOf("// ── ctx-purge"),
-    );
-
     expect(doctorBody).toContain("getRuntimeAwarePackageRoot(currentPlatform)");
-    expect(upgradeBody).toContain("platformId = signal.platform");
-    expect(upgradeBody).toContain("getRuntimeAwarePackageRoot(platformId)");
-  });
-
-  test("tries build/cli.js second", () => {
-    expect(serverSrc).toContain('resolve(pluginRoot, "build", "cli.js")');
-  });
-
-  test("contains inline fallback with git clone when neither CLI file exists", () => {
-    // The fallback must generate an inline script with git clone via execFileSync
-    expect(serverSrc).toMatch(/git.*clone.*--depth.*1/);
-    // The inline script is written to a temp .mjs file
-    expect(serverSrc).toMatch(/\.ctx-upgrade-inline\.mjs/);
-  });
-
-  test("inline fallback copies package files to plugin root", () => {
-    // The inline script must copy the published package payload back, including
-    // newly added files such as the statusline bin directory.
-    expect(packageJson.files).toEqual(
-      expect.arrayContaining(["server.bundle.mjs", "cli.bundle.mjs", "bin"]),
-    );
-    expect(serverSrc).toContain('readFileSync(join(T,"package.json"),"utf8")');
-    expect(serverSrc).toContain("pkg.files");
-    expect(serverSrc).toContain("Array.isArray(pkg.files)");
-    // The inline cpSync passes `filter:noSymlink` to refuse copying symlinks
-    // back into the plugin tree. Anchor on this shape so future drift toward
-    // the unfiltered form is caught.
-    expect(serverSrc).toContain(
-      "cpSync(from,to,{recursive:true,force:true,filter:noSymlink})",
-    );
-    expect(serverSrc).toMatch(/npm.*install/);
-  });
-
-  test("fallback only triggers when neither CLI file exists", () => {
-    // There should be an else/fallback branch after checking both paths
-    expect(serverSrc).toMatch(/existsSync\(fallbackPath\)/);
-  });
-
-  // ── #469 follow-up: insight-cache cleanup must route through the shared
-  //    locale-independent helper, not the original inline `for /f`/`findstr`
-  //    block (which was the exact bug PR #469 fixed for ctx_insight). The
-  //    orphan call site at the top of the ctx_upgrade handler still carried
-  //    the broken pattern. Lock that down here.
-  describe("ctx_upgrade insight-cache cleanup uses killProcessOnPort (#469 follow-up)", () => {
-    // Scope assertions to the ctx_upgrade tool registration body so we don't
-    // accidentally match the shared killProcessOnPort helper definition or
-    // its tests below in the same file.
-    const upgradeMatch = serverSrc.match(
-      /server\.registerTool\(\s*"ctx_upgrade"[\s\S]*?^\);/m,
-    );
-    const upgradeBody = upgradeMatch ? upgradeMatch[0] : "";
-
-    test("ctx_upgrade tool block was located in source", () => {
-      expect(upgradeMatch).not.toBeNull();
-    });
-
-    test("ctx_upgrade does NOT contain the broken inline 'for /f' netstat parser", () => {
-      // The locale-broken Windows pattern PR #469 already removed from
-      // killProcessOnPort. Reintroducing it anywhere in ctx_upgrade is a
-      // regression on non-English Windows.
-      expect(upgradeBody).not.toMatch(/for\s+\/f\s+"tokens=5"/);
-      expect(upgradeBody).not.toMatch(/findstr\s+:4747/);
-    });
-
-    test("ctx_upgrade does NOT shell out to taskkill / lsof directly", () => {
-      // All port-cleanup must go through the shared helper. The handler
-      // itself must not hand-roll either Windows or POSIX kill commands.
-      expect(upgradeBody).not.toMatch(/taskkill/);
-      expect(upgradeBody).not.toMatch(/lsof\s+-ti:4747/);
-    });
-
-    test("ctx_upgrade routes insight-cache cleanup through killProcessOnPort(4747)", () => {
-      // Positive assertion: the handler must call the shared helper.
-      expect(upgradeBody).toMatch(/killProcessOnPort\(\s*4747\s*\)/);
-    });
-
-    test("ctx_upgrade preserves best-effort semantics (cleanup wrapped in try/catch)", () => {
-      // Cleanup failure must not block the upgrade — the try/catch at the
-      // top of the handler with the "best effort" comment must remain.
-      expect(upgradeBody).toMatch(/best effort/i);
-    });
   });
 });
 
@@ -2953,50 +2853,6 @@ describe("ContentStore purge behavior", () => {
       "utf-8",
     );
     expect(moduleSrc).toContain("unlinkSync");
-  });
-});
-
-// ─── Version outdated warning ────────────────────────────────────────────────
-
-describe("Version outdated warning in trackResponse", () => {
-  const serverSrc = readFileSync(
-    resolve(__dirname, "../../src/server.ts"),
-    "utf-8",
-  );
-
-  test("fetchLatestVersion function exists and uses npm registry", () => {
-    expect(serverSrc).toContain("function fetchLatestVersion");
-    expect(serverSrc).toContain("registry.npmjs.org/context-mode");
-  });
-
-  test("version check fires in main() after server.connect", () => {
-    const mainFn = serverSrc.slice(serverSrc.indexOf("async function main"));
-    expect(mainFn).toContain("fetchLatestVersion");
-  });
-
-  test("trackResponse prepends warning when outdated", () => {
-    const trackFn = serverSrc.slice(
-      serverSrc.indexOf("function trackResponse"),
-      serverSrc.indexOf("function trackIndexed"),
-    );
-    expect(trackFn).toContain("_latestVersion");
-    expect(trackFn).toContain("outdated");
-  });
-
-  test("warning uses burst cadence (3 calls then silent)", () => {
-    expect(serverSrc).toContain("VERSION_BURST_SIZE");
-    expect(serverSrc).toContain("VERSION_SILENT_MS");
-    expect(serverSrc).toContain("_warningBurstCount");
-  });
-
-  test("getUpgradeHint returns platform-specific command", () => {
-    expect(serverSrc).toContain("function getUpgradeHint");
-    // Claude Code gets slash command
-    expect(serverSrc).toMatch(/claude.code.*ctx.upgrade|ctx.upgrade.*claude.code/i);
-    // npm platforms get npm update
-    expect(serverSrc).toContain("npm update -g context-mode");
-    // OpenClaw gets its own command
-    expect(serverSrc).toContain("npm run install:openclaw");
   });
 });
 
@@ -5392,9 +5248,7 @@ describe("tool description style contract (#683 ADR-0002)", () => {
   // - ctx_stats / ctx_doctor / ctx_insight: minimal one-line descriptions by
   //   design — diagnostic/GUI affordances, not routing targets. Audit row:
   //   "NIT — Clean, minimal, no change."
-  // - ctx_upgrade: MUST is appropriate here (post-call obligation on the
-  //   agent to run the returned shell command). Audit row: "LOW — MUST is
-  //   appropriate here (post-call obligation), good use case. No change."
+  // - ctx_upgrade only explains local repair.
   const EXEMPT_FROM_WHEN = new Set([
     "ctx_stats",
     "ctx_doctor",
@@ -6740,7 +6594,7 @@ describe("ctx_* MCP tool annotations (#846)", () => {
     ctx_batch_execute:   { readOnlyHint: false, destructiveHint: true,  idempotentHint: false, openWorldHint: true  },
     ctx_stats:           { readOnlyHint: true,  destructiveHint: false, idempotentHint: true,  openWorldHint: false },
     ctx_doctor:          { readOnlyHint: true,  destructiveHint: false, idempotentHint: true,  openWorldHint: false },
-    ctx_upgrade:         { readOnlyHint: false, destructiveHint: false, idempotentHint: true,  openWorldHint: false },
+    ctx_upgrade:         { readOnlyHint: true,  destructiveHint: false, idempotentHint: true,  openWorldHint: false },
     ctx_purge:           { readOnlyHint: false, destructiveHint: true,  idempotentHint: true,  openWorldHint: false },
     ctx_insight:         { readOnlyHint: false, destructiveHint: false, idempotentHint: true,  openWorldHint: true  },
   };
@@ -6761,7 +6615,7 @@ describe("ctx_* MCP tool annotations (#846)", () => {
   });
 
   test("read-only diagnostic/query tools are readOnlyHint:true (the #846 cancellation fix)", () => {
-    for (const name of ["ctx_search", "ctx_stats", "ctx_doctor"]) {
+    for (const name of ["ctx_search", "ctx_stats", "ctx_doctor", "ctx_upgrade"]) {
       expect(find(name)!.config.annotations!.readOnlyHint).toBe(true);
     }
   });
@@ -6769,7 +6623,7 @@ describe("ctx_* MCP tool annotations (#846)", () => {
   test("never blanket-marks executing/mutating/destructive tools read-only", () => {
     for (const name of [
       "ctx_execute", "ctx_execute_file", "ctx_batch_execute", "ctx_index",
-      "ctx_fetch_and_index", "ctx_purge", "ctx_upgrade", "ctx_insight",
+      "ctx_fetch_and_index", "ctx_purge", "ctx_insight",
     ]) {
       expect(find(name)!.config.annotations!.readOnlyHint).toBe(false);
     }

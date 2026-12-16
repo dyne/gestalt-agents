@@ -31,6 +31,12 @@ requires Node.js 22.5 or newer, npm, network access, and a native toolchain for
 `better-sqlite3`. Set `CONTEXT_MODE_PACKAGE_MANAGER=npm` or `bun` to override
 automatic dependency-installer selection.
 
+Update context-mode through Gestalt Agents. The server and doctor use the
+installed version and never poll the public context-mode package for updates.
+The legacy `context-mode upgrade` command exits with status 1 and points to
+the `ctx-upgrade` skill. The `ctx_upgrade` MCP tool returns the same local repair
+guidance. Neither entrypoint installs software.
+
 Run setup again after an upgrade. Use `--prepare-only` for only the external runtime,
 `--force` to rebuild, or `--dry-run` to inspect mutations.
 
