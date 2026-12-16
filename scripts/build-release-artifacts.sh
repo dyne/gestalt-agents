@@ -80,6 +80,7 @@ trap cleanup EXIT HUP INT TERM
 git -C "$root" archive --format=zip \
   --output="$stage/gestalt-agents-$tag.zip" \
   HEAD -- "${release_paths[@]}"
+python3 "$root/scripts/context-mode-inventory.py" --archive "$stage/gestalt-agents-$tag.zip"
 
 # Derive the standalone authoring plugin from the same committed source as the
 # marketplace archive. Keep its template beside the canonical Org Plan skill;

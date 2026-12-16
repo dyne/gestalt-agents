@@ -102,7 +102,7 @@ for versioned_path in (
 ):
     assert versioned_path in synchronize["run"]
 synchronize_script = synchronize["run"]
-digest = "tests/plugins/context-mode/test-source-integrity.sh --source-digest"
+digest = "scripts/context-mode-inventory.py --source-digest"
 before, update, after = synchronize_script.split(digest)
 assert 'scripts/set-plugin-version.py "$VERSION"' in update
 assert '[[ "$before" != "$after" ]]' in after
@@ -111,7 +111,7 @@ assert "git config user.name github-actions[bot]" in commit["run"]
 assert "release_paths=(" in commit["run"]
 assert 'git diff --quiet -- "${release_paths[@]}"' in commit["run"]
 assert 'git add -- "${release_paths[@]}"' in commit["run"]
-assert "context-mode.sha256" in commit["run"]
+assert "context-mode.sha256" not in commit["run"]
 assert 'git commit -m "chore(release): $TAG [skip ci]"' in commit["run"]
 assert build["env"]["TAG"] == "${{ steps.release.outputs.tag }}"
 assert build["run"] == 'scripts/build-release-artifacts.sh "$TAG" dist'

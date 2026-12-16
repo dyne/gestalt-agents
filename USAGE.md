@@ -260,13 +260,13 @@ Edit `plugins/context-mode/` directly. Gestalt maintains and releases this fork
 as part of Gestalt Agents. [Origin and attribution](plugins/context-mode/UPSTREAM.md)
 record the original import.
 
-Run `bash tests/plugins/context-mode/test-source-integrity.sh` to check the
-local files, contents and executable bits. For intentional changes, review the
-diff and update the affected entries in
-`tests/plugins/context-mode/fixtures/context-mode.sha256`. This check works
-offline without Git history.
+Stage intentional changes and run
+`bash tests/plugins/context-mode/test-source-integrity.sh`. This offline
+check compares the working files and executable modes against a ZIP of the
+Git index. Release packaging builds the inventory in memory and checks every
+context-mode file in the actual release ZIP against the source.
 
-The release workflow verifies the checksums before and after a version bump.
+The release workflow fingerprints the fork before and after a version bump.
 It compares the two source digests, ignoring only the top-level `version` in
 the context-mode plugin manifest and runtime package. Any change to other
 manifest values, source files or executable bits fails the release.

@@ -41,8 +41,7 @@ PY
 release_repository="$tmp/release-layout"
 mkdir -p \
   "$release_repository/plugins/gestalt/.codex-plugin" \
-  "$release_repository/plugins/context-mode/.codex-plugin" \
-  "$release_repository/tests/plugins/context-mode/fixtures"
+  "$release_repository/plugins/context-mode/.codex-plugin"
 printf '{"name":"gestalt","version":"0.12.3"}\n' \
   >"$release_repository/plugins/gestalt/.codex-plugin/plugin.json"
 printf '{"name":"context-mode","version":"1.0.169-dyne.3"}\n' \
@@ -50,25 +49,8 @@ printf '{"name":"context-mode","version":"1.0.169-dyne.3"}\n' \
 printf '{"name":"context-mode","version":"1.0.169-dyne.3","private":true}\n' \
   >"$release_repository/plugins/context-mode/package.json"
 cp "$root/plugins/context-mode/UPSTREAM.md" "$release_repository/plugins/context-mode/"
-python3 - "$release_repository" <<'PY'
-import hashlib
-import sys
-from pathlib import Path
-
-root = Path(sys.argv[1])
-context = root / "plugins/context-mode"
-fixture = root / "tests/plugins/context-mode/fixtures/context-mode.sha256"
-paths = (".codex-plugin/plugin.json", "package.json", "UPSTREAM.md")
-fixture.write_text("".join(
-    f"0644 {hashlib.sha256((context / relative).read_bytes()).hexdigest()}  {relative}\n"
-    for relative in paths
-))
-PY
-
 release_digest() {
-  CONTEXT_MODE_DIR="$release_repository/plugins/context-mode" \
-    FIXTURE="$release_repository/tests/plugins/context-mode/fixtures/context-mode.sha256" \
-    bash "$root/tests/plugins/context-mode/test-source-integrity.sh" --source-digest
+  python3 "$root/scripts/context-mode-inventory.py" --source "$release_repository/plugins/context-mode" --source-digest
 }
 
 original_digest=$(release_digest)
@@ -78,11 +60,10 @@ test -n "$original_digest"
 test "$updated_digest" = "$original_digest"
 cmp "$root/plugins/context-mode/UPSTREAM.md" "$release_repository/plugins/context-mode/UPSTREAM.md"
 case $release_output in
-  *plugins/gestalt/.codex-plugin/plugin.json*plugins/context-mode/.codex-plugin/plugin.json*plugins/context-mode/package.json*context-mode.sha256*version=2.4.6*) ;;
+  *plugins/gestalt/.codex-plugin/plugin.json*plugins/context-mode/.codex-plugin/plugin.json*plugins/context-mode/package.json*version=2.4.6*) ;;
   *) printf 'unexpected release-layout output: %s\n' "$release_output" >&2; exit 1 ;;
 esac
 python3 - "$release_repository" <<'PY'
-import hashlib
 import json
 import sys
 from pathlib import Path
@@ -95,29 +76,12 @@ for path in (
     context / "package.json",
 ):
     assert json.loads(path.read_text())["version"] == "2.4.6", path
-fixture = root / "tests/plugins/context-mode/fixtures/context-mode.sha256"
-for line in fixture.read_text().splitlines():
-    _, remainder = line.split(" ", 1)
-    digest, relative = remainder.split("  ", 1)
-    assert hashlib.sha256((context / relative).read_bytes()).hexdigest() == digest, relative
-
-# Simulate a faulty updater that changes another field and its checksum together.
+# An unrelated field must change the normalized fingerprint.
 package = context / "package.json"
-old_digest = hashlib.sha256(package.read_bytes()).hexdigest()
 package.write_text(json.dumps({**json.loads(package.read_text()), "private": False}))
-new_digest = hashlib.sha256(package.read_bytes()).hexdigest()
-fixture.write_text(fixture.read_text().replace(old_digest, new_digest))
 PY
 changed_digest=$(release_digest)
 test "$changed_digest" != "$original_digest"
-
-printf '\n' >>"$release_repository/plugins/context-mode/package.json"
-if python3 "$updater" 2.4.7 "$release_repository" >"$tmp/out" 2>"$tmp/err"; then
-  printf 'stale versioned checksum accepted\n' >&2
-  exit 1
-fi
-grep -q 'stale versioned checksum' "$tmp/err"
-grep -q '2.4.6' "$release_repository/plugins/gestalt/.codex-plugin/plugin.json"
 
 for invalid in v1.2.3 1.2 01.2.3 1.2.3-rc.1; do
   if python3 "$updater" "$invalid" "$repository" >"$tmp/out" 2>"$tmp/err"; then
