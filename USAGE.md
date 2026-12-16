@@ -254,20 +254,22 @@ the canonical command on Linux and macOS with Node.js 22.12.0 and verifies both
 plugins through the current Codex CLI's real marketplace installation path. A
 push to `main` can enter the release job only after both validation jobs pass.
 
-### Review downstream context-mode changes
+### Maintain the context-mode fork
 
-In a full clone run `python3 scripts/set-plugin-version.py --check-downstream`.
-The report compares the current inventory with the original import checksum
-list from Gestalt Agents commit `86f6a1b`. That import already isolated
-`tests/setup-home.ts`. If a checkout retains the original upstream commit,
-add `--upstream /path/to/context-mode` to verify its Git objects directly.
-The command reads the pinned commit, independent of the working directory.
-It never runs upstream code or replaces the adapted plugin.
+Edit `plugins/context-mode/` directly. Gestalt maintains and releases this fork
+as part of Gestalt Agents. [Origin and attribution](plugins/context-mode/UPSTREAM.md)
+record the original import.
 
-The report lists added, removed and modified paths. Its digest normalizes only
-the downstream version markers using the release serializer. The release job
-requires the same report before and after a version bump. Keep the existing
-vendor integrity test for new unlisted paths and executable bits.
+Run `bash tests/plugins/context-mode/test-source-integrity.sh` to check the
+local files, contents and executable bits. For intentional changes, review the
+diff and update the affected entries in
+`tests/plugins/context-mode/fixtures/context-mode.sha256`. This check works
+offline without Git history.
+
+The release workflow verifies the checksums before and after a version bump.
+It compares the two source digests, ignoring only the top-level `version` in
+the context-mode plugin manifest and runtime package. Any change to other
+manifest values, source files or executable bits fails the release.
 
 ## Release versioning
 
@@ -275,8 +277,7 @@ The repository release line starts at `v2.0.0` and is calculated by
 `ietf-tools/semver-action@v1` from conventional commits. Existing `v0.x` tags
 remain as historical releases but are excluded from the new calculation
 baseline. The Gestalt manifest, context-mode manifest and runtime package use
-the same repository release version; context-mode's imported upstream version
-remains recorded separately in `UPSTREAM.md`. Once `v2.0.0` exists, `feat` and
+the same repository release version. Once `v2.0.0` exists, `feat` and
 `feature` commits bump the minor version; `fix`, `bugfix`, `perf`, `refactor`,
 `test`, and `tests` bump the patch version; and a conventional-commit
 breaking-change marker bumps the major version. Other commit types do not

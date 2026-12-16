@@ -99,11 +99,11 @@ jobs:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
           set -euo pipefail
-          before=$(scripts/set-plugin-version.py --check-downstream)
+          before=$(bash tests/plugins/context-mode/test-source-integrity.sh --source-digest)
           scripts/set-plugin-version.py "$VERSION"
-          after=$(scripts/set-plugin-version.py --check-downstream)
+          after=$(bash tests/plugins/context-mode/test-source-integrity.sh --source-digest)
           if [[ "$before" != "$after" ]]; then
-            echo "Version update changed the downstream source inventory" >&2
+            echo "Version update changed context-mode beyond its version fields" >&2
             exit 1
           fi
           python3 - "$VERSION" <<'PY'
@@ -119,10 +119,7 @@ jobs:
           )
           for path in versioned_json:
               assert json.loads(path.read_text())["version"] == version, path
-          provenance = Path("plugins/context-mode/UPSTREAM.md").read_text()
-          assert f"- Downstream package version: `{version}`" in provenance
           PY
-          bash tests/plugins/context-mode/test-upstream-vendor.sh
 
       - name: Commit synchronized plugin versions
         if: steps.release.outputs.should_release == 'true'
@@ -136,8 +133,7 @@ jobs:
             plugins/gestalt/.codex-plugin/plugin.json
             plugins/context-mode/.codex-plugin/plugin.json
             plugins/context-mode/package.json
-            plugins/context-mode/UPSTREAM.md
-            tests/plugins/context-mode/fixtures/context-mode-codex-hardening-4b1348d.sha256
+            tests/plugins/context-mode/fixtures/context-mode.sha256
           )
           if git diff --quiet -- "${release_paths[@]}"; then
             echo "Plugin versions already match $TAG"

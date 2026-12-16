@@ -9,7 +9,6 @@ import json
 import os
 import re
 import stat
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -22,86 +21,17 @@ def parse_args() -> argparse.Namespace:
     """Parse the requested version and optional repository root."""
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("version", nargs="?", help="strict MAJOR.MINOR.PATCH version")
-    parser.add_argument("--check-downstream", action="store_true",
-                        help="report version-independent changes from the pinned context-mode import")
-    parser.add_argument("--upstream", type=Path, help="verify the original pinned Git object as well")
+    parser.add_argument("version", help="strict MAJOR.MINOR.PATCH version")
     parser.add_argument(
         "repository_root",
         nargs="?",
         type=Path,
         default=Path(__file__).resolve().parent.parent,
     )
-    args = parser.parse_args()
-    if args.check_downstream == bool(args.version) or (args.upstream and not args.check_downstream):
-        parser.error("supply a version or --check-downstream [--upstream CHECKOUT]")
-    return args
+    return parser.parse_args()
 
 
-IMPORT = "86f6a1b974175dda8b3242ea31181dd0be34fd67"
-PIN = "4b1348d4bba530d26cfc73181a0c2f263923e334"
-FIXTURE = Path("tests/plugins/context-mode/fixtures/context-mode-codex-hardening-4b1348d.sha256")
-
-
-def inventory(data: bytes) -> dict[str, tuple[str, str]]:
-    result = {}
-    for line in data.decode().splitlines():
-        mode, digest, path = line.split(" ", 2)
-        path = path.removeprefix(" ")
-        if mode not in {"0644", "0755"} or not re.fullmatch("[0-9a-f]{64}", digest) or path in result:
-            raise ValueError(f"invalid or duplicate inventory record: {path}")
-        result[path] = mode, digest
-    return result
-
-
-def downstream(root: Path, upstream: Path | None) -> dict:
-    """Compare the audited import inventory and the verified release inventory."""
-    def git(directory, *args):
-        return subprocess.check_output(["git", "-C", directory, *args])
-
-    original = git(root, "show", f"{IMPORT}:{FIXTURE.as_posix()}")
-    if hashlib.sha256(original).hexdigest() != "ee513b91fd19b52648139aa8cd815daf2e98c51f2e34d67c4fcd4a06201208ca":
-        raise ValueError("unexpected import checksum fixture")
-    before = inventory(original)
-    if upstream:
-        # The initial import already adapted tests/setup-home.ts for isolation.
-        raw = {}
-        for record in git(upstream, "ls-tree", "-rz", PIN).split(b"\\0"):
-            if not record:
-                continue
-            entry, path = record.split(b"\\t", 1)
-            mode, kind, oid = entry.decode().split()
-            if kind != "blob" or mode not in {"100644", "100755"}:
-                raise ValueError("unexpected upstream file type")
-            raw[path.decode()] = mode[2:], hashlib.sha256(git(upstream, "cat-file", "blob", oid)).hexdigest()
-        if raw.keys() != before.keys() or any(
-            before[p] != raw[p] for p in raw if p != "tests/setup-home.ts"
-        ):
-            raise ValueError("pinned upstream differs from the original import inventory")
-        before = raw
-    context = root / "plugins/context-mode"
-    if f"Imported commit: `{PIN}`" not in (context / "UPSTREAM.md").read_text():
-        raise ValueError("upstream provenance changed, review the import baseline")
-    after = inventory((root / FIXTURE).read_bytes())
-    for name, (mode, digest) in after.items():
-        path = context / name
-        if not path.resolve().is_relative_to(context.resolve()) or path.is_symlink() or not path.is_file():
-            raise ValueError(f"invalid vendored path: {name}")
-        actual = "0755" if path.stat().st_mode & stat.S_IXUSR else "0644"
-        if mode != actual or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-            raise ValueError(f"unrecorded downstream change: {name}")
-    # Reuse the release writer in memory so changes to other fields remain visible.
-    for path, contents, _ in prepare_updates(root, "0.0.0"):
-        if path.is_relative_to(context):
-            name = path.relative_to(context).as_posix()
-            after[name] = after[name][0], hashlib.sha256(contents.encode()).hexdigest()
-    return {
-        "upstream": PIN, "baseline": PIN if upstream else IMPORT,
-        "added": sorted(after.keys() - before.keys()),
-        "removed": sorted(before.keys() - after.keys()),
-        "modified": sorted(p for p in before.keys() & after.keys() if before[p] != after[p]),
-        "normalizedInventorySha256": hashlib.sha256(json.dumps(after, sort_keys=True).encode()).hexdigest(),
-    }
+FIXTURE = Path("tests/plugins/context-mode/fixtures/context-mode.sha256")
 
 
 def prepare_updates(root: Path, version: str) -> list[tuple[Path, str, int]]:
@@ -114,7 +44,6 @@ def prepare_updates(root: Path, version: str) -> list[tuple[Path, str, int]]:
     context_root = root / "plugins" / "context-mode"
     context_manifest = context_root / ".codex-plugin" / "plugin.json"
     context_package = context_root / "package.json"
-    context_provenance = context_root / "UPSTREAM.md"
     checksum_fixture = root / FIXTURE
     repository_layout = owned.exists()
     manifests = (
@@ -140,25 +69,9 @@ def prepare_updates(root: Path, version: str) -> list[tuple[Path, str, int]]:
         serialized = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
         updates.append((path, serialized, stat.S_IMODE(path.stat().st_mode)))
         if repository_layout and path.is_relative_to(context_root):
-            context_replacements[str(path.relative_to(context_root))] = serialized.encode()
+            context_replacements[path.relative_to(context_root).as_posix()] = serialized.encode()
 
     if repository_layout:
-        try:
-            provenance = context_provenance.read_text(encoding="utf-8")
-        except OSError as error:
-            raise ValueError(f"cannot read {context_provenance}: {error}") from error
-        provenance, replacements = re.subn(
-            r"(?m)^- Downstream package version: `[^`]+`$",
-            f"- Downstream package version: `{version}`",
-            provenance,
-        )
-        if replacements != 1:
-            raise ValueError(f"expected one downstream package version in {context_provenance}")
-        updates.append(
-            (context_provenance, provenance, stat.S_IMODE(context_provenance.stat().st_mode))
-        )
-        context_replacements["UPSTREAM.md"] = provenance.encode()
-
         try:
             fixture_lines = checksum_fixture.read_text(encoding="utf-8").splitlines()
         except OSError as error:
@@ -214,12 +127,9 @@ def main() -> int:
 
     args = parse_args()
     try:
-        if args.check_downstream:
-            print(json.dumps(downstream(args.repository_root.resolve(), args.upstream), indent=2))
-            return 0
         updates = prepare_updates(args.repository_root.resolve(), args.version)
         replace_manifests(updates)
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError) as error:
         print(f"set-plugin-version: {error}", file=sys.stderr)
         return 1
 
