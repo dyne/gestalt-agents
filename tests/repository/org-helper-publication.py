@@ -164,6 +164,7 @@ syncBuiltinESMExports();
         shutil.copytree(ROOT / "scripts", source / "scripts", dirs_exist_ok=True)
         shutil.copytree(ROOT / "plugins/context-mode/scripts", source / "plugins/context-mode/scripts", dirs_exist_ok=True)
         shutil.copytree(ROOT / "plugins/gestalt/scripts", source / "plugins/gestalt/scripts", dirs_exist_ok=True)
+        shutil.copy2(ROOT / "plugins/gestalt/skill-activation.json", source / "plugins/gestalt")
         manifest = source / ".agents/plugins/marketplace.json"
         manifest.parent.mkdir(parents=True)
         shutil.copy2(ROOT / ".agents/plugins/marketplace.json", manifest)

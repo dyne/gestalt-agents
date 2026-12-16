@@ -99,7 +99,13 @@ jobs:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
           set -euo pipefail
+          before=$(scripts/set-plugin-version.py --check-downstream)
           scripts/set-plugin-version.py "$VERSION"
+          after=$(scripts/set-plugin-version.py --check-downstream)
+          if [[ "$before" != "$after" ]]; then
+            echo "Version update changed the downstream source inventory" >&2
+            exit 1
+          fi
           python3 - "$VERSION" <<'PY'
           import json
           import sys
