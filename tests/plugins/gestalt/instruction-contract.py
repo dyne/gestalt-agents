@@ -20,6 +20,7 @@ SOURCES = {
     "startup": ROOT / "plugins/gestalt/startup/README.md",
     "org": ORG / "SKILL.md",
     "supervision": ORG / "references/supervised-execution.md",
+    "goal": ORG / "references/codex-goal.md",
     "evidence": ORG / "references/evidence-report.md",
     "routing": ROOT / "plugins/gestalt/skills/context-mode/SKILL.md",
     "retrieval": ROOT / "plugins/gestalt/skills/context-mode/references/bounded-retrieval.md",
@@ -82,6 +83,7 @@ def check_profiles(directory):
     for role in ("reviewer", "executor"):
         profile = tomllib.loads((directory / f"org-plan-{role}.toml").read_text())
         text = profile["developer_instructions"]
+        assert "codex-goal.md" not in text and "wait_agent" not in text
         assert "Follow the org-plan skill and supervised-execution reference" in text
         assert "First tool call: read the org-plan skill completely and do nothing else" in text
         assert "Then read its supervised-execution reference and governing AGENTS.md before inspecting the plan or repository" in text
@@ -113,6 +115,10 @@ def check_profiles(directory):
 
 def main():
     documents = {key: path.read_text() for key, path in SOURCES.items()}
+    # Neither a default role nor a shared read may opt a legacy thread into goal mode.
+    for source in ("startup", "org", "supervision", "evidence", "routing", "continuity"):
+        assert "codex-goal.md" not in documents[source]
+        assert "wait_agent" not in documents[source]
     assert "Plans may declare `$gestalt:context-mode` when relevant" in documents["routing"]
     count = check_scenarios(documents)
     check_links()
@@ -146,6 +152,20 @@ def main():
         pass
     else:
         raise AssertionError("scenario contract accepted silent retained-thread migration")
+    for before, after in (
+            ("use `wait_agent`", "poll the writer"),
+            ("changes during review, invalidate", "changes during review, keep"),
+            ("Batch all known findings", "Send individual findings"),
+            ("reuse unchanged evidence", "retrieve all evidence again")):
+        damaged = dict(documents)
+        assert before in documents["goal"]
+        damaged["goal"] = documents["goal"].replace(before, after)
+        try:
+            check_scenarios(damaged)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("scenario contract accepted goal guidance regression")
     for before, after in (
             ("pass `sinceRevision` on subsequent reads", "omit revisions on subsequent reads"),
             ("reuse accepted ownership until current control", "repeat takeover regardless of control"),
@@ -196,8 +216,8 @@ def main():
         (r"before the first agent or process poll", "after three agent or process polls"),
     ):
         damaged = dict(documents)
-        damaged["supervision"], count = re.subn(pattern, replacement, documents["supervision"])
-        assert count == 1, "running-worker polling mutation did not match"
+        damaged["supervision"], replacements = re.subn(pattern, replacement, documents["supervision"])
+        assert replacements == 1, "running-worker polling mutation did not match"
         try:
             check_scenarios(damaged)
         except AssertionError:

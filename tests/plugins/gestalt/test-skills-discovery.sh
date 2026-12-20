@@ -117,6 +117,8 @@ import sys
 installed, source = map(Path, sys.argv[1:3])
 names = {p.name for p in installed.iterdir() if p.is_dir()}
 assert names == set(sys.argv[3:]), names
+goal = Path("org-plan/references/codex-goal.md")
+assert (installed / goal).read_bytes() == (source / goal).read_bytes()
 for entry in source.glob("*/SKILL.md"):
     targets = re.findall(r"\]\((\.\./[^)]+)\)", entry.read_text())
     if targets:
