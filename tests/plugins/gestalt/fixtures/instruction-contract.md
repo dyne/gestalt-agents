@@ -1,5 +1,14 @@
 # Instruction delivery and preservation ledger
 
+## Review at a stable handoff
+
+The ordinary supervised execution reference retains Autopilot leases.
+Only an active plan goal selects the separate codex-goal.md supplement.
+The scenarios cover working executors, urgent events,
+candidate changes, bounded evidence reuse and a single consolidated response
+per review round. Projection, checkpoint, independent review and commit gates
+remain separate. These checks cover instructions, not observed model behavior.
+
 ## Xerj distribution retirement
 
 The canonical Xerj skill and its command reference are removed. Plugin layout,
