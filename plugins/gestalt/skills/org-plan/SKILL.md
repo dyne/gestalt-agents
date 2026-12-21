@@ -114,13 +114,6 @@ authorization in [Canonical positions and agent names](references/supervised-exe
     and final gates after all L1s are REVIEWED. Read that contract before
     terminal review, including its sole-writer P0/P1 correction procedure.
 
-## One-shot long waits
-
-Before using a lease, read the
-[one-shot long-wait contract](references/supervised-execution.md#one-shot-long-wait-lease),
-including rejection/unavailable-tool behavior and the owned CI watcher. A lease
-never replaces actionable work or a checkpoint boundary.
-
 ## Human-attention decision table
 
 `gestalt_org_plan_attention` is optional and is never an `$org-plan`

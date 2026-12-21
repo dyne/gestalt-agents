@@ -1,8 +1,12 @@
 # Instruction delivery and preservation ledger
 
+## Test targets
+
+Check native defaults, user choice for other targets, scoped CI updates and evidence.
+
 ## Review at a stable handoff
 
-The ordinary supervised execution reference retains Autopilot leases.
+Only Autopilot loads autopilot-waits.md. Shared supervision records compact handoffs.
 Only an active plan goal selects the separate codex-goal.md supplement.
 The scenarios cover working executors, urgent events,
 candidate changes, bounded evidence reuse and a single consolidated response
@@ -310,8 +314,8 @@ each row preserves all listed clauses, not just its topic name.
 | no-org-git | O/S/A/P: workspace-local .gestalt plans never Git deliverables under any override; both roles inspect cached names immediately before accepted commits and exclude active plan/all .gestalt/*.org even force-added; do not announce intentionally-untracked plan | O Invariants; P retains staged-path guard |
 | report | O/S/P: executor owns whole L1, reports concise evidence at each DONE L2 and ends executor turn while remaining assigned; partial nonboundary/idle reports receive immediate followup, user status questions do not replace continuation | S Evidence and review loop |
 | disposition | O/S/A/P: incomplete-plan yield requires action/followup/review/checkpoint/accepted lease/table attention/manual Off; prose never suffices; completion/error/interruption/idle/process/status question are wake inputs; actionable work needs no probe/lease | S Activation and legal dispositions |
-| lease | O/S/A/P: v2, unique reportId/leaseId, smallest wake set, 60000–86400000ms; accepted:true alone permits yield; absent/rejected/wakeAlreadySatisfied inspect and continue same turn; one episode, reassess later, never hide idle or await checkpoint | S One-shot long-wait lease |
-| watcher | S: executorChanged for long child work; process wake conditions for owned process; synchronous gh checks watcher --watch --interval 30, short initial yield, processExited/processResultAvailable lease, inspect same result; no Mobile credentials/poller; v1 only explicit legacy request | S One-shot long-wait lease |
+| lease | O/S/A/P: v2, unique reportId/leaseId, smallest wake set, 60000–86400000ms; accepted:true alone permits yield; absent/rejected/wakeAlreadySatisfied inspect and continue same turn; one episode, reassess later, never hide idle or await checkpoint | autopilot-waits.md |
+| watcher | S: executorChanged for long child work; process wake conditions for owned process; event watcher with fail-fast gh fallback, short initial yield, processExited/processResultAvailable lease, inspect same result; no Mobile credentials/poller; v1 only explicit legacy request | autopilot-waits.md |
 | attention | O/S/P: optional not dependency, exhaust safe checks, exact six reason/resume pairs only; Mobile derives summary/action; success ends turn, absent reports ordinary blocker; no progress/review/checkpoint/time/idle/recoverable-failure attention | O Human-attention decision table; S links to mandatory O |
 | checkpoint | O/S/A/P: finite idempotent persist/ack, never wait lease/executorChanged; only recorded allows one immediate final as last tool call; alreadyRecorded reconciles without duplicate, failed/missing/rejected/terminated/resultless means same-turn supervision | S Completed-L2 boundary |
 | handoff | O/S: next fenced turn from checkpointChanged after matching final; checkpointHandoffFailed rereads durable state/control without blind replay/attention/replacement; safetyPaused requires Mobile/manual recovery | S Completed-L2 boundary |
