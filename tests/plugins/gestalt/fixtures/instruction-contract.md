@@ -2,7 +2,7 @@
 
 ## Test targets
 
-Check native defaults, user choice for other targets, scoped CI updates and evidence.
+Check native defaults, target choice, GitHub app precedence, CLI exceptions and leased updates.
 
 ## Review at a stable handoff
 

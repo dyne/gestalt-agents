@@ -38,7 +38,7 @@ if (data.errors && data.errors.length > 0) {
 ### Paginated API collection
 
 ```javascript
-// execute: Fetch all open issues from GitHub API
+// execute: Summarize pages from a project tracker
 const owner = 'org';
 const repo = 'project';
 let page = 1;
@@ -46,8 +46,8 @@ let allIssues = [];
 
 while (true) {
   const resp = await fetch(
-    `https://api.github.com/repos/${owner}/${repo}/issues?state=open&per_page=100&page=${page}`,
-    { headers: { 'Accept': 'application/vnd.github.v3+json' } }
+    `https://tracker.example.com/repos/${owner}/${repo}/issues?state=open&per_page=100&page=${page}`,
+    { headers: { 'Accept': 'application/json' } }
   );
   const issues = await resp.json();
   if (issues.length === 0) break;

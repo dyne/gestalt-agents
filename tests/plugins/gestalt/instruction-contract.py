@@ -19,6 +19,7 @@ ORG = ROOT / "plugins/gestalt/skills/org-plan"
 SOURCES = {
     "startup": ROOT / "plugins/gestalt/startup/README.md",
     "org": ORG / "SKILL.md",
+    "self-debug": ORG.parent / "self-debug/SKILL.md",
     "supervision": ORG / "references/supervised-execution.md",
     "leases": ORG / "references/autopilot-waits.md",
     "targets": ORG / "references/test-targets.md",
