@@ -20,6 +20,8 @@ SOURCES = {
     "startup": ROOT / "plugins/gestalt/startup/README.md",
     "org": ORG / "SKILL.md",
     "supervision": ORG / "references/supervised-execution.md",
+    "leases": ORG / "references/autopilot-waits.md",
+    "targets": ORG / "references/test-targets.md",
     "goal": ORG / "references/codex-goal.md",
     "evidence": ORG / "references/evidence-report.md",
     "routing": ROOT / "plugins/gestalt/skills/context-mode/SKILL.md",
@@ -120,6 +122,7 @@ def main():
         assert "codex-goal.md" not in documents[source]
         assert "wait_agent" not in documents[source]
     assert "Plans may declare `$gestalt:context-mode` when relevant" in documents["routing"]
+    assert all("gestalt_autopilot_wait_lease" not in documents[key] for key in ("org", "supervision", "goal"))
     count = check_scenarios(documents)
     check_links()
     assert "use scoped `rg` and current source reads" in documents["coding"]
@@ -182,7 +185,7 @@ def main():
     for source, before, after in (
             ("routing", "before fetching failed-job logs", "after fetching every job log"),
             ("routing", "separate, never sum them", "sum them for total savings"),
-            ("supervision", "Expiry\nalone is not a bug", "Expiry alone proves a bug")):
+            ("leases", "Expiry\nalone is not a bug", "Expiry alone proves a bug")):
         assert before in documents[source]
         damaged = dict(documents)
         damaged[source] = documents[source].replace(before, after)
@@ -204,7 +207,7 @@ def main():
             raise AssertionError("missing required reference accepted")
     # A lost critical action must fail even if its outcome key survives.
     damaged = dict(documents)
-    damaged["supervision"] = documents["supervision"].replace("Do not retry the lease", "Retry the lease")
+    damaged["leases"] = documents["leases"].replace("Do not retry the lease", "Retry the lease")
     try:
         check_scenarios(damaged)
     except AssertionError:

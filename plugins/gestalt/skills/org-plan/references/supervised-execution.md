@@ -23,6 +23,8 @@ root (depth 0, org-plan-reviewer, read-only)
 
 - The root owns user communication, directly launches executors, enforces
   evidence gates, and returns ACCEPT or REJECT for DONE + UNREVIEWED L1s.
+- Run native tests locally. For other targets the root resolves
+  [test methods](test-targets.md) before dispatching verification.
 - Executors report only to the root.
 - After executors terminate, one fresh terminal reviewer audits the whole branch;
   it writes only P0/P1 fixes under the terminal procedure below.
@@ -149,7 +151,7 @@ root turn; optional tooling must never become a reason to await the user.
 Before yielding an incomplete plan, the root must select exactly one legal
 disposition: perform actionable work now; follow up the same executor; review
 and correct; checkpoint and report a DONE L2; checkpoint then hand off to the
-next L1; register a one-shot wait lease; declare table-qualified attention; or
+next L1; register a one-shot wait lease under Autopilot; declare table-qualified attention; or
 confirm explicit manual Off. A status update, progress report, or "waiting" statement
 is not a disposition. Completion, error, interruption, idle transition,
 process result, and a status question each wake the root to make that choice.
@@ -185,7 +187,11 @@ mutations still require projection and host `update_plan` under SKILL invariant
 review, model and checkpoint gates remain mandatory. Manual Off and attention
 permit ownership observation only, never automatic dispatch.
 
-For running work without a pending decision, prefer a long-wait lease below
+With an active Codex plan goal, use same-turn waits for the
+executor or CI watcher. Skip the Autopilot reference entirely.
+
+Under Autopilot, for running work without a pending decision, prefer a long-wait lease per
+[Autopilot waits](autopilot-waits.md)
 before the first agent or process poll when automatic continuation is available
 and a known long operation is the only dependency. Use a same-turn event wait
 for short work or when the lease is unavailable, then inspect current state
@@ -195,46 +201,12 @@ next authorized work, missing evidence/corrections, or idle incomplete executors
 Recover actionable errors safely in the same turn; only exhausted table-qualified
 blockers use attention. Answer status questions and perform the lifecycle disposition.
 
-## One-shot long-wait lease
-
-After dispatching or observing known long work, register its lease as soon as
-there is no immediate supervision action. Call `gestalt_autopilot_wait_lease`
-with version 2, unique
-`reportId` and `leaseId` values, the smallest relevant `wakeConditions`, and
-`maxWaitMs` between 60000 and 86400000. The first matching observable event or
-the deadline resumes normal Autopilot control. This is one episode, not a pulse
-policy change. If the wait remains justified after that later turn begins, the
-root must reassess it and explicitly register another episode.
-An accepted lease yield is a legal disposition, not failed progress. Expiry
-alone is not a bug: inspect the current result and reassess the next action.
-
-| Lease outcome | Required root action |
-| --- | --- |
-| `accepted:true` | Yield for this one episode; reassess after wake/deadline. |
-| `unavailable` or `accepted:false` | Inspect current state; continue supervision in the same turn, following up the same executor immediately when delegated work is next. |
-| `wakeAlreadySatisfied` | Inspect current executor report and state; continue in the same turn. Do not retry the lease: the event is already actionable. |
-
-For long L2 or subagent work, choose `executorChanged`. For a long observable
-process, choose its process wake conditions. Do not use the lease for ordinary
-work, to mask a stalled executor,
-or when any immediate supervision action exists.
-Never use a wait lease to await a checkpoint boundary or its continuation.
-
-For GitHub PR CI, the root starts an owned synchronous watcher:
-
-```sh
-gh pr checks <PR> --watch --interval 30
-```
-
-Give the command only a short initial execution yield. If it is still running,
-register the version 2 lease with `processExited` and
-`processResultAvailable`, plus a realistic safety deadline. When the watcher
-exits, read that same process result and continue the lifecycle. Mobile neither
-holds GitHub credentials nor implements a parallel GitHub polling loop.
-Version 1 remains only for legacy compatibility when Mobile explicitly requests
-it.
-
 ## Evidence and review loop
+
+When available, use `gestalt_org_plan_record` before checkpoints and review
+transitions to replace changed evidence IDs, outstanding decision IDs and the
+cumulative L1 review count (one per verdict). After compaction or takeover,
+read compact health `continuity` once. Validate evidence before reuse.
 
 - The executor owns the entire assigned L1, but returns a concise structured
   evidence report whenever an L2 reaches DONE. That report ends the executor's
@@ -364,8 +336,8 @@ Next: automatic continuation to L<a>.<n>, or L<a> review.
 ```
 
 Keep this to one screen with only new facts. Never copy commentary, raw logs, or
-executor prose. Do not commit or call `followup_task`: Autopilot starts the next
-root turn and resumes the executor. Even the final L2 gets its boundary first;
+executor prose. Do not commit or call `followup_task`: resume the executor in the next
+authorized root turn. Even the final L2 gets its boundary first;
 full-suite review, commit, and L1 reporting happen later.
 
 If `l2Completed` is unavailable, it is not a blocker. Use a compact commentary

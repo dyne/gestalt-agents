@@ -86,6 +86,8 @@ Partition L1s into cohesive reviewable use cases sized for one fresh executor.
 Include starting context, dependencies on prior L1s, expected prior outputs,
 allowed scope, invariants, required tests, and acceptance criteria.
 
+Record required [test targets](test-targets.md) and agreed methods once per plan.
+
 Validate new plans with `org-plan validate PLAN --authored`.
 
 ## Model choices and assurance
