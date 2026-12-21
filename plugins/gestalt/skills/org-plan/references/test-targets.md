@@ -20,13 +20,13 @@ leased refreshes and a draft PR only. Check workflows and reuse matching runs.
 If needed, publish one isolated verification branch per plan and a draft PR.
 Use a temporary index, leaving the implementation branch untouched. Exclude
 plans, secrets and unrelated changes. Prefer fast-forward updates. Rewrite
-only an owned verification ref using its last published SHA with
+only an owned verification ref. Pass the last published SHA as `expected_sha`
+to the GitHub app’s `update_ref` with `force=true`. If unavailable, use
 `--force-with-lease=refs/heads/<ref>:<expected-sha>`. If the lease fails, stop
 and inspect the divergence.
 
 Match the head SHA, tested tree, run attempt and required platform jobs to
 the candidate. Missing, cancelled or skipped jobs remain unverified.
-Prefer the connected GitHub app for results and failed-job logs after wake.
 Follow the [evidence contract](evidence-report.md).
 
 For an approved GitHub.com PR, run one foreground [watcher](../assets/watch-pr.mjs)

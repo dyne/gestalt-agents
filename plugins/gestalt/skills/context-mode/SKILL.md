@@ -1,6 +1,6 @@
 ---
 name: context-mode
-description: Route large or uncertain command, file, test, log, API, documentation, browser, and MCP output through context-mode so only derived findings enter the conversation. Use for output analysis, filtering, counting, searching, indexing, or summarizing; keep edits and governing instruction reads on native tools.
+description: Route large or uncertain command, file, test, log, API, documentation, browser, and MCP output through context-mode so only derived findings enter the conversation. Use for GitHub operations, output analysis, filtering, counting, searching, indexing, or summarizing; keep edits and governing instruction reads on native tools.
 ---
 
 # Context Mode
@@ -9,6 +9,11 @@ Keep large data out of the conversation while preserving complete evidence for
 analysis.
 
 ## Routing contract
+
+Try the connected GitHub app first for every GitHub read and write, including
+branches, commits, issues, PRs, reviews and Actions. Use `gh` for event listening
+or capabilities the app lacks. Respect denials. Verify remote state before
+retrying an uncertain write. Keep local Git operations native.
 
 Keep governing/pre-edit reads and ordinary filesystem writes native. Route
 source discovery and large or uncertain evidence by intent below.
@@ -115,7 +120,7 @@ limitation; do not repeat unchanged readiness probes.
 | One uncertain or large command, API, test, build, or log analysis | `ctx_execute` |
 | One large file analysis without loading it in full | `ctx_execute_file` |
 | Several independent large inspections | `ctx_batch_execute` |
-| GitHub Actions evidence or existing authorized test logs | `ctx_test_evidence` |
+| GitHub Actions | GitHub app first. Use `ctx_test_evidence` for local logs or missing evidence capabilities. |
 | Durable local corpus for later retrieval | `ctx_index` |
 | Indexed follow-up or session-memory query | `ctx_search` |
 | External documentation to retrieve repeatedly | `ctx_fetch_and_index` |
@@ -129,10 +134,10 @@ Inspect structured GitHub run/attempt/job status before fetching failed-job logs
 Reuse unchanged identity-bound captures; fetch affected logs after status,
 attempt, candidate or artifact changes, retaining original observation times.
 
-For shipped `ctx_test_evidence`, use `operation: "github"` with a repository,
-run and attempt, or `operation: "local"` with existing file paths and observed
-command exits. It uses existing `gh` authentication and returns at most 2048
-UTF-8 bytes. Retrieve overflow with `operation: "followup"`, its report ID and
+Use `ctx_test_evidence` with `operation: "local"` for saved logs and observed
+command exits. Only when the app lacks required evidence, use `operation: "github"`
+with repository, run and attempt via existing `gh` authentication.
+Responses fit 2048 UTF-8 bytes. Retrieve overflow with `operation: "followup"`, its report ID and
 `nextOffset`; use returned index sources for search. Unknown formats and
 incomplete evidence remain uncertain. It does not run tests or wait for CI.
 Completed GitHub captures reuse verified local bytes with their original

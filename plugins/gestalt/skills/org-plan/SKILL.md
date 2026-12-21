@@ -11,6 +11,9 @@ the [model selection contract](references/model-selection.md).
 
 ## Route planning work
 
+Try the GitHub app first for all GitHub operations. Reserve `gh` for event
+listening and unsupported capabilities. Keep authorization checks intact.
+
 Use native planning for ordinary bounded work. Select Org Plan when explicitly
 requested or when work needs durable cross-session state, L1/L2 milestones,
 assigned skills/owners, supervised review and evidence gates, milestone commits,

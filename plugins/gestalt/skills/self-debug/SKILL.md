@@ -105,7 +105,8 @@ Report:
 - owning layer and a composition-level regression test that crosses the failed
   boundary.
 
-Attach the redacted JSON trace when an issue or pull request needs portable
+Try the GitHub app first for reads and authorized writes. Use `gh` for event
+listening or missing capabilities. Attach the redacted JSON trace when an issue or pull request needs portable
 evidence. If a fix is requested, use `$gestalt:systematic-debugging`, then
 `$gestalt:development-testing`; verify completion with
 `$gestalt:verification-before-completion`. Stay within the current Org Plan
