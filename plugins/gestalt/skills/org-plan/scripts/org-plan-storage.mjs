@@ -15,7 +15,7 @@
  * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE.
  */
-import { closeSync, constants, cpSync, lstatSync, mkdirSync, openSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { accessSync, closeSync, constants, cpSync, lstatSync, mkdirSync, openSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { userInfo } from "node:os";
@@ -124,7 +124,7 @@ function assertMacAcl(path, privateRoot = false) {
   }
 }
 
-export function ensureManagedRoot(path, { privateMode = true, create = true } = {}) {
+export function ensureManagedRoot(path, { privateMode = true, create = true, workspaceRoot } = {}) {
   const info = optionalStat(path);
   if (!info && !create) throw new Error(`managed directory does not exist: ${path}`);
   if (info && (!info.isDirectory() || info.isSymbolicLink())) throw new Error(`not a real managed directory: ${path}`);
@@ -144,8 +144,13 @@ export function ensureManagedRoot(path, { privateMode = true, create = true } = 
   } else {
     for (let ancestor = dirname(path); ; ancestor = dirname(ancestor)) {
       const parent = lstatSync(ancestor);
-      if (!parent.isDirectory() || parent.isSymbolicLink() || ![0, process.getuid()].includes(parent.uid) || ((parent.mode & 0o022) && !(parent.uid === 0 && (parent.mode & 0o1000)))) throw new Error(`untrusted managed directory ancestor: ${ancestor}`);
-      assertMacAcl(ancestor);
+      if (!parent.isDirectory() || parent.isSymbolicLink()) throw new Error(`untrusted managed directory ancestor: ${ancestor}`);
+      if (ancestor === workspaceRoot) {
+        accessSync(ancestor, constants.R_OK | constants.W_OK);
+      } else {
+        if (![0, process.getuid()].includes(parent.uid) || ((parent.mode & 0o022) && !(parent.uid === 0 && (parent.mode & 0o1000)))) throw new Error(`untrusted managed directory ancestor: ${ancestor}`);
+        assertMacAcl(ancestor);
+      }
       if (ancestor === dirname(ancestor)) break;
     }
     if (!info) mkdirSync(path, { mode: 0o700 });

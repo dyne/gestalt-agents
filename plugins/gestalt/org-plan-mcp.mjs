@@ -122,12 +122,14 @@ export const tools = [
   ),
   tool(
     "org_plan_review_transition",
-    "Record an L1 review state.",
+    "Record REVIEWED with agentCreatedAt from the executor and completedAt from its commit date (acceptance if no commit).",
     {
       properties: {
         plan,
         id,
         state: { type: "string", enum: ["REVIEWED", "UNREVIEWED"] },
+        agentCreatedAt: { type: "string", format: "date-time" },
+        completedAt: { type: "string", format: "date-time" },
       },
       required: ["plan", "id", "state"],
     },
@@ -227,7 +229,9 @@ function executeTool(name, args, context) {
   if (name === "org_plan_l2_transition")
     return result(mutate(planPath, "l2", args.id, args.state, context));
   if (name === "org_plan_review_transition")
-    return result(mutate(planPath, "review", args.id, args.state, context));
+    return result(mutate(planPath, "review", args.id, args.state, {
+      ...context, agentCreatedAt: args.agentCreatedAt, completedAt: args.completedAt,
+    }));
   if (name === "org_plan_measure")
     return result(measure(planPath, args.operation, args.id, args.snapshot, context));
   if (name === "org_plan_signal") {

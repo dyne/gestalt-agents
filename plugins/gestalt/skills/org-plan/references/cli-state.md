@@ -14,7 +14,7 @@ state.
 | Transition L2 | `org-plan l2 PLAN L2_ID WIP\|DONE` |
 | Suspend dependent work and reopen dependency atomically | `org-plan suspend-reopen PLAN DEPENDENT_L1_ID DEPENDENCY_L1_ID` |
 | Resume suspended work after dependency acceptance | `org-plan resume PLAN DEPENDENT_L1_ID` |
-| Record review | `org-plan review PLAN L1_ID REVIEWED\|UNREVIEWED` |
+| Record review | `org-plan review PLAN L1_ID REVIEWED\|UNREVIEWED` (append `AGENT_CREATED_AT COMPLETED_AT` for timed acceptance) |
 | Notify authoring | `org-plan signal PLAN authoring-start` |
 | Notify execution | `org-plan signal PLAN work-start` |
 | Notify supervision | `org-plan signal PLAN supervision-start` |
