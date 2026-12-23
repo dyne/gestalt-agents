@@ -13,7 +13,10 @@ analysis.
 Try the connected GitHub app first for every GitHub read and write, including
 branches, commits, issues, PRs, reviews and Actions. Use `gh` for event listening
 or capabilities the app lacks. Respect denials. Verify remote state before
-retrying an uncertain write. Keep local Git operations native.
+retrying an uncertain write. Keep local Git operations native. For authorized
+commits use `gestalt_git_commit` when available. If absent or NOT_CONFIGURED,
+use Git with inherited settings. Never bypass signing failures. Push the exact
+commit object to preserve its identity and signature.
 
 Keep governing/pre-edit reads and ordinary filesystem writes native. Route
 source discovery and large or uncertain evidence by intent below.
