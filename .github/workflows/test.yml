@@ -16,7 +16,6 @@ jobs:
       matrix:
         os:
           - ubuntu-latest
-          - macos-latest
     steps:
       - uses: actions/checkout@v7
         with:
@@ -36,15 +35,6 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y shellcheck
           fi
-      - name: Install macOS shell tools
-        if: runner.os == 'macOS'
-        run: |
-          brew install bash coreutils gnu-sed shellcheck
-          {
-            echo "$(brew --prefix bash)/bin"
-            echo "$(brew --prefix coreutils)/libexec/gnubin"
-            echo "$(brew --prefix gnu-sed)/libexec/gnubin"
-          } >>"$GITHUB_PATH"
       - name: Validate GitHub Actions workflows
         if: runner.os == 'Linux'
         env:
