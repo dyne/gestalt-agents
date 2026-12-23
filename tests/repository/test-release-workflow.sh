@@ -146,7 +146,7 @@ matrix_job = test_workflow["jobs"]["test"]
 assert matrix_job["runs-on"] == "${{ matrix.os }}"
 assert matrix_job["strategy"] == {
     "fail-fast": False,
-    "matrix": {"os": ["ubuntu-latest", "macos-latest"]},
+    "matrix": {"os": ["ubuntu-latest"]},
 }
 matrix_steps = matrix_job["steps"]
 checkout = next(step for step in matrix_steps if step.get("uses") == "actions/checkout@v7")
@@ -159,12 +159,6 @@ assert bun["with"]["bun-version"] == "1.3.14"
 codex = next(step for step in matrix_steps if step.get("name") == "Install current Codex CLI")
 assert codex["run"] == "npm install --global @openai/codex@latest"
 assert any(step.get("if") == "runner.os == 'Linux'" and "shellcheck" in step.get("run", "") for step in matrix_steps)
-assert any(
-    step.get("if") == "runner.os == 'macOS'"
-    and "coreutils" in step.get("run", "")
-    and "gnu-sed" in step.get("run", "")
-    for step in matrix_steps
-)
 actionlint = next(step for step in matrix_steps if step.get("name") == "Validate GitHub Actions workflows")
 assert actionlint["if"] == "runner.os == 'Linux'"
 assert actionlint["env"] == {
