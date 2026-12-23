@@ -265,6 +265,15 @@ Direct the executor to make the one conventional commit when changed, then
 record REVIEWED and project. The root verifies subject/scope and terminates
 the executor. Explicitly record when no commit was required.
 
+Include execution timestamps in the REVIEWED transition for each DONE L1.
+Match the physical executor by
+thread ID in compact health `activity.agents` and use its `createdAt` as
+`agentCreatedAt`. Use `git show -s --format=%cI <verified-commit>` for
+`completedAt`. If no commit was required, explicitly record that fact and use
+the UTC acceptance time. Pass both fields to `org_plan_review_transition` or
+run `org-plan review PLAN ID REVIEWED AGENT_CREATED_AT COMPLETED_AT`.
+If creation evidence is unavailable, report the gap and leave timing unknown.
+
 When no L1 review is pending, record that milestone review is current.
 
 ## Terminal whole-branch review

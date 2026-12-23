@@ -44,7 +44,16 @@ import {
 function safeStatusDirectory(path) {
   try {
     const canonicalPath = realpathSync(path);
-    ensureManagedRoot(canonicalPath, { privateMode: false, create: false });
+    // Mobile publishes to <workspace>/.gestalt/status/<sha256(sessionId)>.
+    // Other destinations retain the managed directory policy throughout.
+    const workspace = dirname(dirname(dirname(canonicalPath)));
+    const session = basename(canonicalPath);
+    const mobileStatus = /^[a-f0-9]{64}$/.test(session) &&
+      canonicalPath === join(workspace, ".gestalt", "status", session);
+    ensureManagedRoot(canonicalPath, {
+      privateMode: false, create: false,
+      workspaceRoot: mobileStatus ? workspace : undefined,
+    });
     return canonicalPath;
   } catch (error) {
     if (

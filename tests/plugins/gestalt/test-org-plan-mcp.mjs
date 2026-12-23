@@ -302,6 +302,26 @@ try {
     JSON.parse(readFileSync(retainedStartup.path, "utf8")).reason,
     "resync",
   );
+  mutate(planPath, "l2", "first-task", "WIP");
+  mutate(planPath, "l2", "first-task", "DONE");
+  mutate(planPath, "l1", "first-outcome", "DONE");
+  const timing = {
+    plan: planPath, id: "first-outcome", state: "REVIEWED",
+    agentCreatedAt: "2026-08-31T11:59:30.000Z",
+  };
+  const partial = await client.request(1004, "tools/call", {
+    name: "org_plan_review_transition", arguments: timing,
+  });
+  assert.equal(partial.result.isError, true);
+  const review = await client.request(1005, "tools/call", {
+    name: "org_plan_review_transition",
+    arguments: { ...timing, completedAt: "2026-08-31T14:01:00+02:00" },
+  });
+  const properties = review.result.structuredContent.after.properties;
+  assert.equal(properties.AGENT_CREATED_AT, timing.agentCreatedAt);
+  assert.equal(properties.COMPLETED_AT, "2026-08-31T12:01:00.000Z");
+  assert.equal(properties.STARTED_AT, "2026-08-31T12:00:00Z");
+  assert.equal(properties.REVIEW_STATUS, "REVIEWED");
   child.stdin.end();
   child.kill();
   process.stdout.write("org-plan MCP server contract passed\n");

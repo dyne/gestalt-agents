@@ -92,6 +92,8 @@ function transitionHeading(plan, item, state, force) {
     );
     plan.lines[reviewLine] = ":REVIEW_STATUS: UNREVIEWED";
   }
+  if (item.level === 1 && state === "WIP" && item.properties.has("AGENT_CREATED_AT"))
+    replaceExecutionTimes(plan, item);
 }
 
 function transitionReview(plan, item, id, state) {
@@ -108,6 +110,30 @@ function transitionReview(plan, item, id, state) {
   plan.lines[reviewLine] = `:REVIEW_STATUS: ${state}`;
 }
 
+function replaceExecutionTimes(plan, item, ...timestamps) {
+  const body = plan.lines.slice(item.ds + 1, item.de)
+    .filter((line) => !/^:(AGENT_CREATED_AT|COMPLETED_AT):/.test(line));
+  plan.lines.splice(item.ds + 1, item.de - item.ds - 1, ...body, ...timestamps);
+}
+
+function recordExecution(plan, item, state, { agentCreatedAt, completedAt }) {
+  if (agentCreatedAt === undefined && completedAt === undefined) return;
+  if (state !== "REVIEWED") fail("execution times require REVIEWED");
+  const instant = (value) => {
+    if (typeof value !== "string" ||
+        !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(value) ||
+        !Number.isFinite(Date.parse(value)))
+      fail("execution requires both agent creation and completion as ISO-8601 instants");
+    return new Date(value).toISOString();
+  };
+  const created = instant(agentCreatedAt);
+  const completed = instant(completedAt);
+  if (Date.parse(completed) < Date.parse(created))
+    fail("completion precedes agent creation");
+  replaceExecutionTimes(plan, item,
+    `:AGENT_CREATED_AT: ${created}`, `:COMPLETED_AT: ${completed}`);
+}
+
 export function mutate(path, operation, id, state, options = {}) {
   const { force = false } = options;
   const plan = readPlan(path);
@@ -118,6 +144,7 @@ export function mutate(path, operation, id, state, options = {}) {
     fail("suspended work requires resume before mutation");
   if (operation === "review") {
     transitionReview(plan, item, id, state);
+    recordExecution(plan, item, state, options);
   } else {
     const expectedLevel =
       operation === "l1" ? 1 : operation === "l2" ? 2 : null;
@@ -244,6 +271,8 @@ export function measure(path, operation, id, snapshot, options = {}) {
     fail(`${id} has not started`);
 
   const updates = measurementUpdates(operation, properties, snapshot);
+  if (properties.has("AGENT_CREATED_AT") && properties.has("COMPLETED_AT"))
+    updates.set("COMPLETED_AT", properties.get("COMPLETED_AT"));
   const body = plan.lines
     .slice(item.ds + 1, item.de)
     .filter(
@@ -287,8 +316,9 @@ export function suspendReopen(path, dependentId, dependencyId, options = {}) {
     if (item.state === "WIP")
       plan.lines[item.line] = plan.lines[item.line].replace(" WIP ", " SUSPENDED ");
   }
-  transitionHeading(plan, dependency, "WIP", false);
   plan.lines.splice(dependent.de, 0, `:SUSPENDED_FOR: ${dependencyId}`);
+  // Reopening the earlier drawer can shift all following line indices.
+  transitionHeading(plan, dependency, "WIP", false);
   const result = writePlan(path, plan, "update", options);
   return suspensionResult(result, before, [dependentId, dependencyId]);
 }

@@ -137,6 +137,11 @@ and font-scale combinations. Non-UI work does not require UI artifacts.
 
 ## Measurements
 
+For a DONE L1, `AGENT_CREATED_AT` is the physical executor creation instant.
+On REVIEWED, record it with `COMPLETED_AT` from the Git committer date or
+acceptance time for a no-change L1. Their difference includes review and waits.
+Legacy plans without these timestamps remain valid.
+
 Plans may use `STARTED_AT`, `UPDATED_AT`, `COMPLETED_AT`, `ELAPSED_SECONDS`,
 `WEEKLY_REMAINING_START`, `WEEKLY_REMAINING_CURRENT`,
 `WEEKLY_REMAINING_END`, `WEEKLY_PERCENT_USED`, `TOKENS_START`,

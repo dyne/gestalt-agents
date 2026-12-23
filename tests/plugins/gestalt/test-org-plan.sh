@@ -347,6 +347,19 @@ expect_fail "$helper" review "$tmp/review-transitions.org" first-outcome REVIEWE
 expect_ok "$helper" set "$tmp/review-transitions.org" first-task WIP
 expect_ok "$helper" set "$tmp/review-transitions.org" first-task DONE
 expect_ok "$helper" set "$tmp/review-transitions.org" first-outcome DONE
+timed="$tmp/timed-review.org"
+cp "$tmp/review-transitions.org" "$timed"
+expect_fail "$helper" review "$timed" first-outcome REVIEWED 2026-01-01T10:00:00Z 2026-01-01T09:00:00Z
+expect_fail "$helper" review "$timed" first-outcome REVIEWED bad 2026-01-01T10:01:00Z
+expect_ok cmp "$timed" "$tmp/review-transitions.org"
+expect_ok "$helper" review "$timed" first-outcome REVIEWED 2026-01-01T10:00:00Z 2026-01-01T12:01:05+02:00
+expect_contains "$timed" ':AGENT_CREATED_AT: 2026-01-01T10:00:00.000Z'
+expect_contains "$timed" ':COMPLETED_AT: 2026-01-01T10:01:05.000Z'
+expect_contains "$timed" ':REVIEW_STATUS: REVIEWED'
+expect_ok "$helper" projection "$timed"
+expect_ok "$helper" set "$timed" first-outcome WIP
+expect_not_contains "$timed" ':AGENT_CREATED_AT:'
+expect_not_contains "$timed" ':COMPLETED_AT:'
 chmod 640 "$tmp/review-transitions.org"
 expect_ok "$helper" review "$tmp/review-transitions.org" first-outcome REVIEWED
 expect_contains "$tmp/review-transitions.org" ':REVIEW_STATUS: REVIEWED'
@@ -744,6 +757,34 @@ ln -s "$status_dir/redirected.json" "$status_dir/symlink.json"
 expect_fail env GESTALT_MOBILE_ORG_PLAN_STATUS_FILE="$status_dir/symlink.json" "$helper" signal "$status_plan" hostile
 expect_contains "$tmp/err" 'status file must not be a symlink'
 test ! -e "$status_dir/redirected.json" && pass || fail 'symlink status destination cannot redirect writes'
+workspace="$tmp/shared-workspace"
+mobile_status="$workspace/.gestalt/status/$(printf '%064d' 1)"
+(umask 077; mkdir -p "$mobile_status")
+chmod 0775 "$workspace"
+mobile_plan="$workspace/.gestalt/plan.org"
+cp "$status_plan" "$mobile_plan"
+mobile_signal() {
+  env GESTALT_MOBILE_ORG_PLAN_STATUS_DIRECTORY="$mobile_status" "$helper" signal "$mobile_plan" supervision-start
+}
+expect_ok mobile_signal
+expect_ok python3 -c '
+import glob, json, os, sys
+status, = glob.glob(sys.argv[1] + "/*.plan-status.json")
+assert json.load(open(status))["planPath"] == os.path.realpath(sys.argv[2])
+assert os.stat(sys.argv[3]).st_mode & 0o777 == 0o775
+' "$mobile_status" "$mobile_plan" "$workspace"
+if [ "$(id -u)" != 0 ]; then
+  for mode in 0555 0333; do
+    chmod "$mode" "$workspace"
+    expect_fail mobile_signal
+    expect_contains "$tmp/err" 'unsafe status file directory'
+  done
+  chmod 0775 "$workspace"
+fi
+chmod 0775 "$workspace/.gestalt/status"
+expect_fail mobile_signal
+expect_contains "$tmp/err" 'unsafe status file directory'
+
 unsafe_status_dir="$tmp/unsafe-status-dir"
 mkdir -m 777 "$unsafe_status_dir"
 expect_fail env GESTALT_MOBILE_ORG_PLAN_STATUS_FILE="$unsafe_status_dir/status.json" "$helper" signal "$status_plan" unsafe

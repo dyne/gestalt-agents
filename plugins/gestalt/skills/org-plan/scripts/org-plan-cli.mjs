@@ -45,7 +45,7 @@ const HELP = {
   status: "usage: org-plan status PLAN",
   describe: "usage: org-plan describe PLAN ID",
   projection: "usage: org-plan projection PLAN",
-  review: "usage: org-plan review PLAN L1_ID {REVIEWED|UNREVIEWED}",
+  review: "usage: org-plan review PLAN L1_ID {REVIEWED|UNREVIEWED} [AGENT_CREATED_AT COMPLETED_AT]",
   l2: "usage: org-plan l2 PLAN L2_ID {WIP|DONE}",
   measure:
     "usage: org-plan measure {start|checkpoint|finish} PLAN ID SNAPSHOT_JSON",
@@ -198,9 +198,11 @@ async function run(command, args) {
     if (args.length !== 1) usage();
     console.log(JSON.stringify(projection(readPlan(args[0]))));
   } else if (command === "review") {
-    if (args.length !== 3 || !["REVIEWED", "UNREVIEWED"].includes(args[2]))
+    if (![3, 5].includes(args.length) || !["REVIEWED", "UNREVIEWED"].includes(args[2]))
       usage();
-    runMutation(args[0], "review", args[1], args[2]);
+    runMutation(args[0], "review", args[1], args[2], {
+      agentCreatedAt: args[3], completedAt: args[4],
+    });
   } else if (command === "l2") {
     if (args.length === 2) findL2(args[0], args[1]);
     else if (args.length === 3) runMutation(args[0], "l2", args[1], args[2]);
