@@ -265,6 +265,11 @@ Direct the executor to make the one conventional commit when changed, then
 record REVIEWED and project. The root verifies subject/scope and terminates
 the executor. Explicitly record when no commit was required.
 
+For authorized commits, the writer uses `gestalt_git_commit` with the reviewed
+repository and message when available. Use ordinary Git with inherited settings
+if the tool is absent or returns NOT_CONFIGURED. Stop on signing failure.
+Publish the original commit object so identity and signatures survive.
+
 Include execution timestamps in the REVIEWED transition for each DONE L1.
 Match the physical executor by
 thread ID in compact health `activity.agents` and use its `createdAt` as

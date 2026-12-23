@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "scenarios": [
     {"id":"github-routing","source":"routing","section":"Routing contract","requires":["GitHub app first for every GitHub read and write.*gh for event listening.*app lacks","Respect denials.*remote state before retrying.*local Git operations native"]},
+    {"id":"git-signing","source":"routing","section":"Routing contract","requires":["gestalt_git_commit.*NOT_CONFIGURED.*inherited settings.*Never bypass signing failures.*exact commit object"]},
     {"id":"github-org","source":"org","section":"Route planning work","requires":["GitHub app first for all GitHub operations.*event listening.*unsupported capabilities"]},
     {"id":"github-debug","source":"self-debug","section":"Produce an incident packet","requires":["GitHub app first for reads and authorized writes.*event listening or missing capabilities"]},
     {"id":"recover-handoff","source":"supervision","section":"Evidence and review loop","requires":["gestalt_org_plan_record.*before checkpoints.*decision IDs.*review count.*compaction.*continuity"]},

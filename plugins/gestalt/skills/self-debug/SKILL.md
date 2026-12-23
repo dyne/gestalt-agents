@@ -105,6 +105,10 @@ Report:
 - owning layer and a composition-level regression test that crosses the failed
   boundary.
 
+When authorized to commit, use `gestalt_git_commit` if available. If absent or
+NOT_CONFIGURED, use Git with inherited settings. Never bypass signing failures.
+Push the original commit. Recreating it via an API loses the signature.
+
 Try the GitHub app first for reads and authorized writes. Use `gh` for event
 listening or missing capabilities. Attach the redacted JSON trace when an issue or pull request needs portable
 evidence. If a fix is requested, use `$gestalt:systematic-debugging`, then
