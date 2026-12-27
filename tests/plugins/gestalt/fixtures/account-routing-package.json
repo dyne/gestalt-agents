@@ -26,11 +26,11 @@
     },
     "org-plan/references/evidence-report.md": {
       "mode": "0644",
-      "sha256": "be36ab2d472000a59e9a7abd23dc2e368f0235832e7a27eaa56705f185aba331"
+      "sha256": "85b4d192a7bf4c2a1cc6d25b8e1fcba2adcc39261d6f1262af174a73064d59e5"
     },
     "org-plan/references/supervised-execution.md": {
       "mode": "0644",
-      "sha256": "a88167c4c6215068ad4593ce6a003c8012abac27a9c887e03b784822ed9fe696"
+      "sha256": "1ee4186cc04cb41f78bc80200581d83099642fb0f3fab21b2e8cc74da3871c66"
     },
     "org-plan/references/test-targets.md": {
       "mode": "0644",

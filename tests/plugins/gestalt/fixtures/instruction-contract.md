@@ -792,3 +792,62 @@ only. These are executable contract fixtures, not native priority integration,
 actual CLI/Mobile delivery or real-model adherence evidence. The startup README
 specifies consumer verification duties and supported refresh admission; no live
 thread, installed profile, runtime permissions or personality is changed.
+
+## Visual evidence handoff, token-efficient supervision L1.1
+
+The evidence contract loads `visual-evidence.md` when preparing or evaluating
+crops. Supervision keeps first-pass inspection with the existing milestone
+writer and preserves independent root acceptance and explicit original-view
+criteria. The conditional contract binds candidate/run/attempt, actual pixel
+dimensions, viewport, scale labels, parent/crop digests, bounds and assertion
+coverage. Uncovered, ambiguous, subtle or critical assertions escalate. Missing
+or invalid originals remain unresolved even for a clean control. Identical
+evidence and assertions can be reused only with unchanged provenance and access.
+The default 2048 UTF-8 byte handoff uses a digest-bound manifest for overflow.
+
+`visual-evidence.py` reproducibly generates 24 opaque shuffled PNG cases, a
+machine-readable manifest and a separate digest-bound expected-results key.
+The evidence gate executes 16 offline tests, including pixel-derived outcomes
+for all 72 assertions, clean/defective off-crop badges, a moved defect, changed
+source pixel, candidate/run/attempt mismatch, stale crop, missing original,
+coverage/dimension mismatch, bounded reports, reuse and scorer error counts.
+Two instruction scenarios bind escalation/coverage and bounded reuse. The
+optional pilot validation checks the historical four crop tiles plus case D;
+repository tests need no private workspace or provider. These are deterministic
+qualification contracts, not actual model perception, observed installation,
+token savings or native Windows DPI evidence. The matched trial is separate.
+The account-routing integrity fixture refreshes only the two additive contract
+digests; routing, identity, signing and permissions remain unchanged.
+
+## Candidate-matched comparison, token-efficient supervision L1.2
+
+The conditional comparison reference freezes the source/fixture/assertions and
+requires matched fresh contexts and effective settings for live claims. Writer
+first-pass behavior stays fixed; only supervisor retrieval differs. Four offline
+pairs alternate arm order with randomized opaque case ordering. The separate key
+is read after both arms settle. One changed criterion forces a reread while 71
+unrelated assertions remain reusable. The executable pixel replay records both
+roles, scoring, disagreements, retrieval bytes/pixels and local timing spread.
+It escalates every off-crop badge to a full parent, adding preview cost in that
+matrix. No new default or quality/token improvement follows from this replay.
+
+Mobile-compatible provider-usage tests subtract cumulative counters once per
+trial-bound session/runtime/thread/actor, enforce cached-input subsets and retain
+missing/reset/ambiguous values as unknown. Combined totals require both distinct
+role threads. Request counts require separate captures. Root-only snapshots are
+insufficient. Failure/cancellation records retain partial artifacts. Two static
+scenarios bind trial admission, fixed delegation and uncertainty. These checks
+cover offline contracts; live blinded model quality, actor counters, installed
+adoption and native Windows qualification remain explicitly unverified.
+
+L1 review round 1 corrected three qualification gaps in the same diff. Combined
+usage now recomputes from independently identity-validated start/end actor captures
+rather than summing relabeled deltas. Blank trials and missing/malformed/duplicate
+actors remain unknown. Phase-specific scoring and reuse enforce expected assertion
+revision and original-view criteria; stale revisions and substituted previews are
+unresolved, with the other 71 assertions reusable. A shared confinement reader
+checks paths before both qualification and observation reads. Four additional
+regression methods bring comparison/usage coverage to 16 tests, including the
+reviewer's counter substitution and outside-path/symlink observer cases. Canonical
+instruction scenarios bind the corrected boundaries. Full-suite evidence before
+these corrections is historical until the corrected candidate is checked again.

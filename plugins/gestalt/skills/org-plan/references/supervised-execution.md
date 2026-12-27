@@ -241,6 +241,9 @@ After each L2, the root verifies intended dirty paths, inspects the L2
 diff, and requires current focused-test evidence before DONE. Use the
 [evidence contract](evidence-report.md) for reports and independent root verification.
 
+For a visual matrix, use the existing milestone writer for first-pass inspection
+and the evidence contract's visual handoff. Preserve explicit original-view criteria.
+
 Executors report successful helper mutations; only the active root projects
 them under SKILL invariant 4. Missing host tools never reverse valid Org state.
 

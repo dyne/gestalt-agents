@@ -25,6 +25,8 @@ SOURCES = {
     "targets": ORG / "references/test-targets.md",
     "goal": ORG / "references/codex-goal.md",
     "evidence": ORG / "references/evidence-report.md",
+    "visual": ORG / "references/visual-evidence.md",
+    "visual-comparison": ORG / "references/visual-comparison.md",
     "routing": ROOT / "plugins/gestalt/skills/context-mode/SKILL.md",
     "retrieval": ROOT / "plugins/gestalt/skills/context-mode/references/bounded-retrieval.md",
     "coordinated": ROOT / "plugins/gestalt/skills/context-mode/references/coordinated-tools.md",
