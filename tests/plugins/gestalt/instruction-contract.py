@@ -24,6 +24,8 @@ SOURCES = {
     "leases": ORG / "references/autopilot-waits.md",
     "targets": ORG / "references/test-targets.md",
     "goal": ORG / "references/codex-goal.md",
+    "writer-tests": ORG / "references/writer-tests.md",
+    "writer-events": ORG / "references/writer-events.md",
     "evidence": ORG / "references/evidence-report.md",
     "visual": ORG / "references/visual-evidence.md",
     "visual-comparison": ORG / "references/visual-comparison.md",
@@ -119,6 +121,14 @@ def check_profiles(directory):
                 assert rule in text, rule
 
 
+def check_writer_delivery():
+    suite = runpy.run_path(str(Path(__file__).with_name("writer-event-delivery-test.py")))
+    with tempfile.TemporaryDirectory(prefix="writer-instruction-replay-") as directory:
+        manifest = suite["M"]["compare"](Path(directory) / "replay")
+        suite["verify"](manifest)
+    print("writer delivery: 4 ordered pairs; 42 -> 18 messages, all 18 decisions immediate; synthetic only")
+
+
 def main():
     documents = {key: path.read_text() for key, path in SOURCES.items()}
     # Neither a default role nor a shared read may opt a legacy thread into goal mode.
@@ -129,6 +139,7 @@ def main():
     assert all("gestalt_autopilot_wait_lease" not in documents[key] for key in ("org", "supervision", "goal"))
     count = check_scenarios(documents)
     check_links()
+    check_writer_delivery()
     assert "use scoped `rg` and current source reads" in documents["coding"]
     assert "use scoped native text search and current source reads" in documents["debugging"]
     for source in ("routing", "coding", "debugging", "serena", "org", "format", "coordinated"):
@@ -259,6 +270,34 @@ def main():
         pass
     else:
         raise AssertionError("scenario contract accepted stale artifact reuse")
+    for before, after in (
+            ("terminal duplicate retrieves history without starting work", "terminal duplicate starts fresh work"),
+            ("Immutable terminal evidence cannot be replaced", "Immutable terminal evidence may be replaced"),
+            ("Persist each run's deadline and last reconciled wake across reconnect", "Discard run bounds on reconnect")):
+        damaged = dict(documents)
+        assert before in documents["writer-tests"]
+        damaged["writer-tests"] = documents["writer-tests"].replace(before, after)
+        try:
+            check_scenarios(damaged)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("scenario contract accepted writer-run regression")
+    for source, before in (
+            ("supervision", "Load [writer delivery](writer-events.md) before progress or handoffs."),
+            ("writer-events", "Unknown or mixed events are actionable"),
+            ("writer-events", "Never delay these events"),
+            ("writer-events", "retain bounded\nvisible commentary"),
+            ("writer-events", "an urgent decision is\ndelivered immediately")):
+        damaged = dict(documents)
+        assert before in documents[source]
+        damaged[source] = documents[source].replace(before, "Discard these events")
+        try:
+            check_scenarios(damaged)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("scenario contract accepted writer communication regression")
     if "--profiles" in sys.argv:
         check_profiles(Path(sys.argv[sys.argv.index("--profiles") + 1]))
     else:

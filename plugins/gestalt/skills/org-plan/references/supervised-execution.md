@@ -25,6 +25,8 @@ root (depth 0, org-plan-reviewer, read-only)
   evidence gates, and returns ACCEPT or REJECT for DONE + UNREVIEWED L1s.
 - Run native tests locally. For other targets the root resolves
   [test methods](test-targets.md) before dispatching verification.
+- For a writer's host-test request, both roles load the
+  [run handoff](writer-tests.md) before submission; keep that checkout idle.
 - Executors report only to the root.
 - After executors terminate, one fresh terminal reviewer audits the whole branch;
   it writes only P0/P1 fixes under the terminal procedure below.
@@ -200,6 +202,10 @@ Use `followup_task` only for
 next authorized work, missing evidence/corrections, or idle incomplete executors.
 Recover actionable errors safely in the same turn; only exhausted table-qualified
 blockers use attention. Answer status questions and perform the lifecycle disposition.
+
+## Writer communication
+
+Load [writer delivery](writer-events.md) before progress or handoffs.
 
 ## Evidence and review loop
 

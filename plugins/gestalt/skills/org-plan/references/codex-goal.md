@@ -29,9 +29,14 @@ a long timeout in the same turn. A progress message or timeout alone needs
 no diff inspection, status nudge or `followup_task`. Resume waiting after
 checking for actionable changes. Handle blockers, failures, user input,
 required projections, test requests and process results immediately.
+For host tests, use the shared [writer run handoff](writer-tests.md); a host
+Autopilot wait lease is not a goal-mode same-turn wait.
 Never end a turn merely to trigger goal continuation.
 If the event wait is unavailable, use a supported bounded same-turn wait and
 reassess the existing writer. A timeout does not authorize replacement.
+Apply the shared [writer communication](supervised-execution.md#writer-communication)
+rules at the sender; unknown/mixed events and required updates remain immediate.
+These instructions cannot add event filtering to a timeout-only wait.
 
 ## Evidence and review loop
 
