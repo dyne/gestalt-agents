@@ -1,5 +1,42 @@
 # Consolidated engineering skills: source and adaptation record
 
+## Account routing guidance adaptation 1.0.0
+
+The original Gestalt routing instructions now distinguish trusted workspace
+authority from connector compatibility. The shared
+`skills/context-mode/references/account-routing.md` gates app-first access,
+scoped host operations, legacy CLI listeners and evidence capture; an actual
+authorization denial stops the affected operation without alternate routes.
+Signing and authorized offline local host commits remain independent of GitHub
+selection. Org Plan and self-debug defer to that contract while retaining
+fail-closed summaries for individual installs missing a required sibling.
+No credentials, live profiles or host enforcement are supplied by this package.
+
+`tests/plugins/gestalt/fixtures/account-routing-package.json` records adaptation
+version `1.0.0`, canonical paths, Git-representable modes and SHA-256 contents.
+It covers these original instruction changes, not imported engineering skills
+or the separately maintained context-mode runtime. Their adaptation versions,
+source snapshots, licenses and checksum fixtures remain unchanged. Repository
+release versions continue to be assigned by the conventional-commit release
+workflow; this guidance revision does not publish or install a release.
+
+Generated role bootstrap summaries now include GitHub routing and authorized
+host commits after the preserved source-discovery, native-read/write and
+evidence-analysis phrase in their canonical context-mode routing pointer;
+they contain no independent app/CLI/signing fallback. Startup order and word
+budgets remain intact. Gestalt's discovery description advertises this guidance
+without changing release version, permissions or activation. The adapted package
+fixture also binds that manifest and the profile-defaults module. Release tests
+exclude only the manifest's top-level release version from its fixture digest;
+the actual archive still compares the complete manifest bytes. They
+compare the new routing source and
+all affected operation surfaces byte-for-byte, and generate matching profiles
+from both the source and archive in isolated directories. `USAGE.md` records
+the additional self-debug companion. Clean distribution discovery retains
+exactly 19 skill names, once each, without silently installing companions.
+
+## Existing source adaptations
+
 Coding 1.0.6 keeps the standalone checkout and delivery checks and delegates
 detailed scratch and semantic routing to the corresponding skills when available.
 The Gestalt plugin now declares conditional skill names in `skill-activation.json`.

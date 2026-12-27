@@ -54,7 +54,10 @@ retrieval. These are evidence decisions, not replacements for lifecycle gates.
    artifacts changed afterward. Reject stale evidence for the current candidate;
    refresh or rerun the affected checks. No fixed age alone proves freshness.
    Cached GitHub captures retain their original observation. Check freshness
-   through the app first. Use `github.refresh` for CLI-only captures. Matching digests establish local byte
+   through the app first only when [account routing](../../context-mode/references/account-routing.md)
+   verifies compatibility; otherwise use authorized scoped operations. Use
+   `github.refresh` for CLI-only captures only when that routing permits CLI access.
+   Matching digests establish local byte
    identity, not remote freshness.
 3. Resolve cited evidence, verify digest and locators, and inspect relevant diff
    and test summaries independently. Compare exact commands, exit statuses,

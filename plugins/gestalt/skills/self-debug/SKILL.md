@@ -105,12 +105,16 @@ Report:
 - owning layer and a composition-level regression test that crosses the failed
   boundary.
 
-When authorized to commit, use `gestalt_git_commit` if available. If absent or
-NOT_CONFIGURED, use Git with inherited settings. Never bypass signing failures.
-Push the original commit. Recreating it via an API loses the signature.
-
-Try the GitHub app first for reads and authorized writes. Use `gh` for event
-listening or missing capabilities. Attach the redacted JSON trace when an issue or pull request needs portable
+Follow [account routing](../context-mode/references/account-routing.md) for
+GitHub, signing errors and authorized commits; if unavailable, stop those
+affected operations. Unknown GitHub workspace authority stops all remote
+operations. Authorized local host commits remain independent of GitHub selection,
+including offline. Try the GitHub app first for reads
+and authorized writes only when verified compatible. Known managed scope permits
+independently authorized scoped operations for an unverifiable/mismatched app
+or unsupported capability. Event listening follows the contract's legacy/scoped
+rules. An authorization denial stops the affected operation without an alternate
+route or another identity. Attach the redacted JSON trace when an issue or pull request needs portable
 evidence. If a fix is requested, use `$gestalt:systematic-debugging`, then
 `$gestalt:development-testing`; verify completion with
 `$gestalt:verification-before-completion`. Stay within the current Org Plan

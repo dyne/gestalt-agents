@@ -93,6 +93,7 @@ def check_profiles(directory):
         assert "Gestalt skills may be declared in L1 Skills or loaded on demand when relevant" in text
         assert "Conditional capabilities require runtime readiness" in text
         assert "Follow the context-mode routing contract for source discovery, native reads/writes and evidence analysis" in text
+        assert "GitHub routing and authorized host commits" in text
         assert "Use native tools for instructions, bounded reads, edits, mutations" not in text
         assert "direct state edits are forbidden" in text
         assert "inspect git diff --cached --name-only" in text and ".gestalt/*.org" in text

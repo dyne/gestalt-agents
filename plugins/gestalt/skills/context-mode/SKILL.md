@@ -10,13 +10,20 @@ analysis.
 
 ## Routing contract
 
-Try the connected GitHub app first for every GitHub read and write, including
-branches, commits, issues, PRs, reviews and Actions. Use `gh` for event listening
-or capabilities the app lacks. Respect denials. Verify remote state before
-retrying an uncertain write. Keep local Git operations native. For authorized
-commits use `gestalt_git_commit` when available. If absent or NOT_CONFIGURED,
-use Git with inherited settings. Never bypass signing failures. Push the exact
-commit object to preserve its identity and signature.
+Read [account routing](references/account-routing.md) before GitHub or commit
+operations; if unavailable, stop those affected operations. Unknown GitHub
+workspace authority stops all remote operations. Authorized local host commits
+remain independent of GitHub selection, including offline. Try the GitHub app
+first for every GitHub read and write only when verified compatible. With known
+managed scope, skip an unverifiable or
+mismatched app and use independently authorized scoped operations if available.
+Use `gh` for event listening or capabilities the app lacks only under that
+contract's established legacy or verified scoped transport rules. Respect denials:
+stop the affected operation without an alternate route. Verify
+remote state before retrying an uncertain write. Keep local Git operations native.
+For authorized commits use `gestalt_git_commit` when available. If absent or
+NOT_CONFIGURED, use Git with inherited settings only when the contract permits.
+Never bypass signing failures. Push the exact commit object only with permission.
 
 Keep governing/pre-edit reads and ordinary filesystem writes native. Route
 source discovery and large or uncertain evidence by intent below.
@@ -123,7 +130,7 @@ limitation; do not repeat unchanged readiness probes.
 | One uncertain or large command, API, test, build, or log analysis | `ctx_execute` |
 | One large file analysis without loading it in full | `ctx_execute_file` |
 | Several independent large inspections | `ctx_batch_execute` |
-| GitHub Actions | GitHub app first. Use `ctx_test_evidence` for local logs or missing evidence capabilities. |
+| GitHub Actions | Apply account routing. Use `ctx_test_evidence` for local logs or authorized missing evidence capabilities. |
 | Durable local corpus for later retrieval | `ctx_index` |
 | Indexed follow-up or session-memory query | `ctx_search` |
 | External documentation to retrieve repeatedly | `ctx_fetch_and_index` |
@@ -138,8 +145,10 @@ Reuse unchanged identity-bound captures; fetch affected logs after status,
 attempt, candidate or artifact changes, retaining original observation times.
 
 Use `ctx_test_evidence` with `operation: "local"` for saved logs and observed
-command exits. Only when the app lacks required evidence, use `operation: "github"`
-with repository, run and attempt via existing `gh` authentication.
+command exits. Only when account routing permits existing `gh` authentication
+and the app lacks required evidence, use `operation: "github"` with repository,
+run and attempt. Managed scoped captures use `operation: "local"`; the evidence
+helper does not establish credential compatibility.
 Responses fit 2048 UTF-8 bytes. Retrieve overflow with `operation: "followup"`, its report ID and
 `nextOffset`; use returned index sources for search. Unknown formats and
 incomplete evidence remain uncertain. It does not run tests or wait for CI.

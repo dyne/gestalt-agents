@@ -74,10 +74,21 @@ The installer copies selected skill directories and leaves out other siblings.
 | `ctx-search` | `context-mode` |
 | `context-mode` | `self-debug`, `org-plan` |
 | `org-plan` | `serena`, `context-mode` |
+| `self-debug` | `context-mode` |
 
 For all references from `ctx-search`, include `context-mode`, `self-debug`,
 `org-plan` and `serena`. Copying instructions alone does not configure runtime
 services. Check tool availability before using them.
+
+GitHub operations and commits load the shared
+[`context-mode` account routing contract](plugins/gestalt/skills/context-mode/references/account-routing.md).
+Include `context-mode` when installing `self-debug` individually. Missing required
+routing guidance stops affected operations. A connected app or CLI login alone
+does not prove compatibility with a managed workspace; use independently
+authorized scoped host operations or stop. Unknown GitHub authority stops remote
+operations; authorized local host commits retain their separate identity and
+signing checks, including offline. Installation remains explicit and does not
+configure accounts, grant permissions or replace mandatory host enforcement.
 
 ### Runtime settings
 

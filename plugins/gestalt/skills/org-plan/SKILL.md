@@ -11,8 +11,15 @@ the [model selection contract](references/model-selection.md).
 
 ## Route planning work
 
-Try the GitHub app first for all GitHub operations. Reserve `gh` for event
-listening and unsupported capabilities. Keep authorization checks intact.
+Follow the [context-mode account routing contract](../context-mode/references/account-routing.md)
+for GitHub and commits; if unavailable, stop those affected operations. Unknown
+GitHub workspace authority stops all remote operations. Authorized local host
+commits remain independent of GitHub selection, including offline. Try the GitHub
+app first for all GitHub operations only when verified compatible. Known managed
+scope permits independently authorized
+scoped operations when app compatibility is unknown/mismatched or a capability
+is unsupported. Event listening follows the contract's legacy/scoped rules.
+An authorization denial stops the affected operation without an alternate route.
 
 Use native planning for ordinary bounded work. Select Org Plan when explicitly
 requested or when work needs durable cross-session state, L1/L2 milestones,

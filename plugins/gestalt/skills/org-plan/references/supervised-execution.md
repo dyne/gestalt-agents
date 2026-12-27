@@ -265,10 +265,11 @@ Direct the executor to make the one conventional commit when changed, then
 record REVIEWED and project. The root verifies subject/scope and terminates
 the executor. Explicitly record when no commit was required.
 
-For authorized commits, the writer uses `gestalt_git_commit` with the reviewed
-repository and message when available. Use ordinary Git with inherited settings
-if the tool is absent or returns NOT_CONFIGURED. Stop on signing failure.
-Publish the original commit object so identity and signatures survive.
+For authorized commits, follow [account routing](../../context-mode/references/account-routing.md):
+use `gestalt_git_commit` with the reviewed repository and message. Absence or
+NOT_CONFIGURED permits inherited Git only under its legacy/host-approved
+fallback rule. Stop on signing failure. Publishing needs separate permission;
+preserve the original commit object, identity and signature.
 
 Include execution timestamps in the REVIEWED transition for each DONE L1.
 Match the physical executor by
