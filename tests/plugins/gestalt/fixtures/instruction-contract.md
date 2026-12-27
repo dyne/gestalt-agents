@@ -1,5 +1,103 @@
 # Instruction delivery and preservation ledger
 
+## Writer actionable delivery, token-efficient supervision L3.2
+
+Supervision requires `writer-events.md` before progress or handoffs; that
+conditional reference owns sender rules. Ordinary, positively identified
+progress stays visible through existing Mobile activity/progress and audit
+channels without an additional root decision message. Required decisions,
+steering, failures, test requests, projections, attention, checkpoints and terminal
+reports remain immediate. Unknown/mixed facts fail open. One stable handoff per
+required boundary preserves candidate/evidence identity; changed or conflicting
+packets remain actionable. An unavailable or unverified progress route retains
+bounded visible commentary and necessary root updates. Goal guidance applies
+these rules without claiming a timeout-only wait gains filtering.
+
+`writer-event-sequence.json` is the versioned synthetic source with a separate
+digest-pinned expected-results key. Both instruction and evidence suites execute
+the ordered replay. Twelve test methods include progress-only, unknown/mixed or
+incomplete facts, candidate supersession/stale results, stable-boundary duplicates
+and conflicts, reconnect, complete audit receipts and visible fallback. Four
+alternating pairs compare identical sequences: 42 versus 18 decision-channel
+messages; all 18 required decisions arrive once, in order, at zero virtual-clock
+delay. All 25 visible progress entries and 44 audit receipts (including two
+transport duplicates) survive. Missing/unknown progress capability retains all
+42 messages through the visible fallback. Negative controls lose, duplicate,
+delay, reorder or substitute a required event and are rejected by an independent
+oracle. Bounded messages retain digest-bound audit locators; the oracle opens
+the retained receipt and checks the actual event, evidence and boundary identity.
+
+Local replay timing spread, exact source/dirty/toolchain identities and all
+artifacts stay in an external manifest. The counters and virtual latency describe
+the scripted contract; actual model wakes, provider usage, delivery latency and
+fresh-writer adherence remain unknown. Mobile source exposes `latestProgress`
+in its activity DTO, but that is distinct from observed live delivery. Installed
+The authoring handoff recorded Agents 2.33.0; the offline replay leaves current
+installation, runtime and authorization state unknown. Runtime
+filtering and capability qualification remain L4 work. The account-routing
+fixture changes only the supervision instruction hash; authority is unchanged.
+
+Focused review corrected boundary deduplication to require a verified pure
+stable handoff. Distinct mixed/unknown packets remain actionable even with equal
+boundary/evidence; malformed packets or IDs retain every audit receipt and
+decision without claiming absent identity proves a duplicate. Negative cases
+include two distinct mixed handoffs and repeated malformed facts across reload.
+
+The host instruction gate caught common-path growth. Moving conditional sender
+details out of the mandatory supervision/evidence reads retains the mandatory
+load pointer and every semantic guard. All existing budgets remain unchanged.
+Native inventory uses current source and the canonical profile instruction
+strings (which `prepareProfiles` serializes unchanged): root 9369 words/68912
+bytes, executor 9142/67112, terminal reviewer 8829/64968, each within its existing
+word and byte ceiling. Generated-profile host validation remains a separate gate;
+the new conditional reference is disclosed in available-reference inventory.
+
+L3 review round 1 removed whole-checkout diff capture from both comparisons.
+Their shared source identity hashes an explicit relevant-input allowlist,
+including dirty/untracked deliverables, and stores no raw source patch. The
+task owner separately retains whole-candidate binding outside replay outputs.
+Three disposable-source regressions cover unrelated tracked/untracked markers,
+prior outputs inside the checkout, changed relevant tracked/untracked inputs,
+missing inputs and path/symlink escapes. Both actual comparison CLIs run inside
+a disposable checkout containing earlier output and unrelated markers; none of
+those bytes enter their outputs. Generic manifests retain unknown
+installed/runtime/authorization fields; historical model/effort labels are
+explicit scenario provenance, not observed policy. Earlier trial artifacts
+remain historical evidence and are not reused for the corrected identity.
+
+## Writer run handoff, token-efficient supervision L3.1
+
+Supervision conditionally loads `writer-tests.md` for a root-owned host test;
+the active-goal supplement points to the same handoff. The writer sends suite,
+candidate and assertion coverage once and keeps its checkout idle. The root
+validates identity, persists the request/run binding, submits once and returns
+the matching scoped evidence at settlement. Unknown outcomes reconcile with
+the original request; a changed candidate cannot inherit the prior pass.
+Root-only execution, artifact authorization, independent acceptance, active
+driver fences, Manual Off and attention remain unchanged.
+
+The evidence gate executes thirteen offline replay tests with slow pass, seeded
+failure/corrected candidate, duplicate request, reconnect, stale completion and
+invalid evidence. Four paired repetitions alternate arm order. Each arm has five
+submissions and ten writer requests (including five duplicate recoveries).
+The polling control makes 25 synthetic status queries per role; the event arm
+makes zero. Outcomes and failure evidence agree. The unavailable-event fallback
+allows one root reconciliation per bounded wake up to a deadline, with no writer
+queries, duplicate submission or inferred pass. Four static scenarios preserve
+the instruction boundary. These scripted counts are contract evidence, not
+measured model wakes, provider usage, live remote delivery or installed adoption.
+
+Review corrections persist fallback bounds per attempt, preserve immutable
+terminal events and distinguish duplicate retrieval from an explicitly requested
+fresh reconciled attempt. Reuse rechecks suite/environment, candidate, assertions,
+expiry, authorized artifact paths and actual digests. Settlement carries the full
+identity/coverage/count/exit/evidence contract; invalid evidence is unusable.
+The paired manifest retains a clean control, L1 pixel-derived progress defect,
+corrected pixels, altered evidence across reconnect and cancellation. Every
+terminal delivery remains durable, including unresolved cases. Local replay
+timing spread and exact source/dirty/toolchain identities are recorded separately
+from unknown provider/model/remote metrics; retain the explicit fallback.
+
 ## Account routing, L13
 
 The canonical context-mode account-routing reference distinguishes unknown
