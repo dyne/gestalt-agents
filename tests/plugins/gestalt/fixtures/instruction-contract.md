@@ -1,5 +1,39 @@
 # Instruction delivery and preservation ledger
 
+## Account routing, L13
+
+The canonical context-mode account-routing reference distinguishes unknown
+workspace authority (stop remote actions), known managed scope with an
+unverifiable/mismatched app (skip that connector and use independently
+authorized scoped operations when available), unsupported capability, actual
+authorization denial (no alternate route) and established legacy login. It
+also covers CLI listener lifetime, local evidence capture, PAT/Checks limits,
+uncertain-write reconciliation, host signing errors and authorized offline
+local commits. Review acceptance never implies push, PR, CI or deployment
+permission. Credential entry and repair stay in trusted host controls.
+
+Context-mode, Org Plan, supervision, verification, test targets and self-debug
+load that one reference. The three skill summaries stop affected actions if
+the required reference is missing; unknown GitHub authority does not block
+the independently authorized local host commit path. Isolated individual
+installs still require explicit companion selection documented in `USAGE.md`.
+Role summaries now explicitly include GitHub routing and authorized host commits
+after the preserved discovery/read/write/evidence-analysis phrase in their
+canonical context-mode pointer without duplicating policy. Startup order,
+word budgets and all review/commit boundaries remain. The Gestalt manifest's
+discovery description advertises managed routing and host signing guidance;
+release version, permissions and activation remain unchanged.
+
+`test-account-routing.sh` exercises 13 static instruction scenarios, each with
+reversed-rule controls, plus delivery links, evidence mode, individual-install
+summaries and package checks. The versioned account-routing package fixture
+binds all seven canonical instruction paths plus the manifest and profile-defaults
+module, their contents and Git modes. Release
+checks compare actual archive bytes; clean discovery parses the exact 19-name
+set with no duplicates, and source/archive profiles generate in isolation.
+These are instruction and packaging contracts, not actual host delivery,
+runtime enforcement, live credential checks or model adherence observations.
+
 ## Test targets
 
 Check native defaults, target choice, GitHub app precedence, CLI exceptions and leased updates.

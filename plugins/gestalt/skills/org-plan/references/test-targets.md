@@ -11,6 +11,12 @@ or insufficient, ask for another. Never switch to CI automatically.
 
 ## GitHub Actions
 
+Apply [account routing](../../context-mode/references/account-routing.md) before
+every remote action below, including `gh` watchers, evidence and leased updates.
+Standing CI permission never proves connector or credential compatibility.
+Unavailable compatible transport leaves the target unverified; stop that remote
+action without changing accounts or bypassing a denial.
+
 Reuse standing verification permission without asking again within its scope.
 Match Mobile health `continuity.githubVerification` to this plan, GitHub.com
 repository and exact branch. For new standing permission, offer the user

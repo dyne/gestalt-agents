@@ -165,6 +165,7 @@ assert {f"plugins/gestalt/skills/{skill}/SKILL.md" for skill in skills} <= bundl
 # Check delivered bytes, not only filenames. Generate profiles from the actual
 # archive helper in isolation so a stale bootstrap cannot pass source tests.
 instruction_paths = (
+    "plugins/gestalt/.codex-plugin/plugin.json",
     "plugins/gestalt/skill-activation.json",
     "plugins/gestalt/gestalt-startup-contract.json",
     "plugins/gestalt/startup/bootstrap.md",
@@ -183,10 +184,13 @@ instruction_paths = (
     "plugins/gestalt/skills/org-plan/SKILL.md",
     "plugins/gestalt/skills/org-plan/references/supervised-execution.md",
     "plugins/gestalt/skills/org-plan/references/evidence-report.md",
+    "plugins/gestalt/skills/org-plan/references/test-targets.md",
     "plugins/gestalt/skills/org-plan/references/continuity-ledger.md",
     "plugins/gestalt/skills/org-plan/references/plan-format.md",
     "plugins/gestalt/skills/context-mode/SKILL.md",
     "plugins/gestalt/skills/context-mode/references/bounded-retrieval.md",
+    "plugins/gestalt/skills/context-mode/references/account-routing.md",
+    "plugins/gestalt/skills/self-debug/SKILL.md",
     "plugins/gestalt/skills/ctx-search/SKILL.md",
     "plugins/gestalt/LICENSE",
 ) + tuple(str(path.relative_to(root)) for path in
@@ -209,6 +213,8 @@ with zipfile.ZipFile(artifacts / f"gestalt-agents-{tag}.zip") as bundle:
     gestalt = json.loads(bundle.read("plugins/gestalt/.codex-plugin/plugin.json"))
     context = json.loads(bundle.read("plugins/context-mode/.codex-plugin/plugin.json"))
     assert gestalt["skills"] == "./skills/"
+    assert "managed GitHub routing" in gestalt["description"]
+    assert "host signing guidance" in gestalt["description"]
     assert "skills" not in context, "duplicate active routing-skill provider"
 
 # The marketplace archive already includes this support closure independently
@@ -240,6 +246,7 @@ for role in ("reviewer", "executor"):
     assert actual == source, f"stale delivered profile: {role}"
     profile = tomllib.loads(actual.decode())
     assert "supervised-execution reference" in profile["developer_instructions"]
+    assert "GitHub routing and authorized host commits" in profile["developer_instructions"]
 
 # Install the delivered publisher and its delivered dependency/bundle bytes,
 # then use the installed public command. This detects missing release inputs.

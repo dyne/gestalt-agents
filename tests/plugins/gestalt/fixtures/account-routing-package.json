@@ -1,0 +1,46 @@
+{
+  "adaptationVersion": "1.0.0",
+  "deliveryFiles": {
+    ".codex-plugin/plugin.json": {
+      "mode": "0644",
+      "normalization": "omit-top-level-version",
+      "sha256": "8f3616fe9095b98738518e2f002cab8b165afa7f60d48dd9672047af2c05b190"
+    },
+    "skills/org-plan/scripts/org-plan-profile-defaults.mjs": {
+      "mode": "0644",
+      "sha256": "c677e670c28224a2b7c405c0b3d4c37d4ade11954eb3d36caee17e17bca96cf6"
+    }
+  },
+  "files": {
+    "context-mode/SKILL.md": {
+      "mode": "0644",
+      "sha256": "142ecc8fa5d1a0ef07d1c0749dc4cff5d8dd9e16ae4ae6cf4b3f97e243e4525f"
+    },
+    "context-mode/references/account-routing.md": {
+      "mode": "0644",
+      "sha256": "465b375bd4f1f7dff2184a45544b43a3a61ae40836dd8f32ff3d1b3f41b1886b"
+    },
+    "org-plan/SKILL.md": {
+      "mode": "0644",
+      "sha256": "dc973633ced22f4c9ccde71f4f16745140225844b9d30e814c51185e4d484f9e"
+    },
+    "org-plan/references/evidence-report.md": {
+      "mode": "0644",
+      "sha256": "be36ab2d472000a59e9a7abd23dc2e368f0235832e7a27eaa56705f185aba331"
+    },
+    "org-plan/references/supervised-execution.md": {
+      "mode": "0644",
+      "sha256": "a88167c4c6215068ad4593ce6a003c8012abac27a9c887e03b784822ed9fe696"
+    },
+    "org-plan/references/test-targets.md": {
+      "mode": "0644",
+      "sha256": "c98bd533dc21c4e08c52476902454284ad190a2cb471acf38478c334c4caf2db"
+    },
+    "self-debug/SKILL.md": {
+      "mode": "0644",
+      "sha256": "aa98c6604f2f8d4b1db9b6c7fc2fc0d237fcd7b62ab2ad0de58afc8f8bec208b"
+    }
+  },
+  "schemaVersion": 1,
+  "source": "original Gestalt account-routing guidance; no imported vendor changes"
+}
