@@ -118,6 +118,9 @@ summarize root-verified outcomes; they need not repeat the agent evidence packet
 
 ## Contract fixtures
 
+For visual assertions, load the [visual handoff](visual-evidence.md) before
+preparing or evaluating crops; the root retains independent acceptance.
+
 `tests/plugins/gestalt/evidence-contract.py` validates sanitized report examples
 and independent artifact checks for success, multiple failures, unknown format,
 partial capture, stale SHA, contradiction, missing artifact and bounded overflow.
