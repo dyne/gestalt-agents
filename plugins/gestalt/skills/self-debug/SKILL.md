@@ -109,7 +109,7 @@ Follow [account routing](../context-mode/references/account-routing.md) for
 GitHub, signing errors and authorized commits; if unavailable, stop those
 affected operations. Unknown GitHub workspace authority stops all remote
 operations. Authorized local host commits remain independent of GitHub selection,
-including offline. Try the GitHub app first for reads
+including offline. Unless the operator selected gh, try the GitHub app first for reads
 and authorized writes only when verified compatible. Known managed scope permits
 independently authorized scoped operations for an unverifiable/mismatched app
 or unsupported capability. Event listening follows the contract's legacy/scoped

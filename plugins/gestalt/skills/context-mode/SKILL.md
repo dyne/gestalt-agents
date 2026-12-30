@@ -13,17 +13,17 @@ analysis.
 Read [account routing](references/account-routing.md) before GitHub or commit
 operations; if unavailable, stop those affected operations. Unknown GitHub
 workspace authority stops all remote operations. Authorized local host commits
-remain independent of GitHub selection, including offline. Try the GitHub app
-first for every GitHub read and write only when verified compatible. With known
-managed scope, skip an unverifiable or
-mismatched app and use independently authorized scoped operations if available.
-Use `gh` for event listening or capabilities the app lacks only under that
-contract's established legacy or verified scoped transport rules. Respect denials:
-stop the affected operation without an alternate route. Verify
+remain independent of GitHub selection, including offline. Follow `gestalt_github_route`
+when available. Otherwise try the GitHub app first for every GitHub read and write when verified compatible. In known managed
+scope skip unverified or mismatched apps. Use independently authorized scoped operations.
+Use `gh` for event listening or capabilities the app lacks only with
+established legacy or verified scoped transport. Respect denials and stop
+without an alternate route. Verify
 remote state before retrying an uncertain write. Keep local Git operations native.
-For authorized commits use `gestalt_git_commit` when available. If absent or
-NOT_CONFIGURED, use Git with inherited settings only when the contract permits.
-Never bypass signing failures. Push the exact commit object only with permission.
+For local commits use `gestalt_git_commit`. If absent or NOT_CONFIGURED, use
+Git with inherited settings only when the contract permits.
+Never bypass signing failures. Prefer the exact commit object. Reconstruction
+requires separate explicit approval.
 
 Keep governing/pre-edit reads and ordinary filesystem writes native. Route
 source discovery and large or uncertain evidence by intent below.

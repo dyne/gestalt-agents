@@ -33,6 +33,8 @@ class AccountRoutingContract(unittest.TestCase):
             links = re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", path.read_text())
             self.assertIn(REFERENCE.resolve(), [(path.parent / target).resolve() for target in links])
         for target in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", REFERENCE.read_text()):
+            if target.startswith("https://docs.github.com/"):
+                continue
             self.assertTrue((REFERENCE.parent / target).is_file())
 
     def test_evidence_mode(self):
@@ -55,11 +57,13 @@ class AccountRoutingContract(unittest.TestCase):
     def test_package_integrity(self):
         fixture = json.loads(FIXTURE.with_name("account-routing-package.json").read_text())
         self.assertEqual(fixture["schemaVersion"], 1)
-        self.assertEqual(fixture["adaptationVersion"], "1.0.0")
+        self.assertEqual(fixture["adaptationVersion"], "1.1.0")
         expected = {
             "context-mode/SKILL.md", "context-mode/references/account-routing.md",
+            "context-mode/references/github-app-commit.md", "context-mode/scripts/github-index.mjs",
             "org-plan/SKILL.md", "org-plan/references/supervised-execution.md",
             "org-plan/references/evidence-report.md", "org-plan/references/test-targets.md",
+            "org-plan/references/autopilot-waits.md",
             "self-debug/SKILL.md",
         }
         self.assertEqual(set(fixture["files"]), expected)

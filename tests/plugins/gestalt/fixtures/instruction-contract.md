@@ -122,10 +122,18 @@ word budgets and all review/commit boundaries remain. The Gestalt manifest's
 discovery description advertises managed routing and host signing guidance;
 release version, permissions and activation remain unchanged.
 
-`test-account-routing.sh` exercises 13 static instruction scenarios, each with
+For authorized publication in legacy mode, prefer creating the original
+commit via the verified GitHub app from reviewed staged blobs. Preserve
+existing objects, local-only work and required host identity and signing.
+The app recipe tests use a disposable Git repository and simulated connector
+receipts for index fidelity, drift, signing and uncertain writes.
+
+`test-account-routing.sh` exercises 17 static instruction scenarios including
+one-time replacement approval and Mobile method selection, each with
 reversed-rule controls, plus delivery links, evidence mode, individual-install
 summaries and package checks. The versioned account-routing package fixture
-binds all seven canonical instruction paths plus the manifest and profile-defaults
+binds all eight canonical instruction paths, the GitHub recipe and index
+helper plus the manifest and profile-defaults
 module, their contents and Git modes. Release
 checks compare actual archive bytes; clean discovery parses the exact 19-name
 set with no duplicates, and source/archive profiles generate in isolation.

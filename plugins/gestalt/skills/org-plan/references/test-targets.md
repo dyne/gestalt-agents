@@ -35,7 +35,9 @@ Match the head SHA, tested tree, run attempt and required platform jobs to
 the candidate. Missing, cancelled or skipped jobs remain unverified.
 Follow the [evidence contract](evidence-report.md).
 
-For an approved GitHub.com PR, run one foreground [watcher](../assets/watch-pr.mjs)
+With a fine-grained PAT, use [Actions job results, logs and artifacts](../../context-mode/references/account-routing.md#github-cli-with-a-fine-grained-personal-access-token)
+instead of Checks-dependent watchers. Recheck the exact run on completion.
+For an approved GitHub.com PR with Checks access, run one foreground [watcher](../assets/watch-pr.mjs)
 from the skill directory with all required check names:
 
 ```sh
