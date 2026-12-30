@@ -1,5 +1,5 @@
 {
-  "adaptationVersion": "1.0.0",
+  "adaptationVersion": "1.1.0",
   "deliveryFiles": {
     ".codex-plugin/plugin.json": {
       "mode": "0644",
@@ -14,15 +14,15 @@
   "files": {
     "context-mode/SKILL.md": {
       "mode": "0644",
-      "sha256": "142ecc8fa5d1a0ef07d1c0749dc4cff5d8dd9e16ae4ae6cf4b3f97e243e4525f"
+      "sha256": "03a4e3d70debb2b1f9c6957d52375c390d21afefff994f720b6f80befdd99ef4"
     },
     "context-mode/references/account-routing.md": {
       "mode": "0644",
-      "sha256": "465b375bd4f1f7dff2184a45544b43a3a61ae40836dd8f32ff3d1b3f41b1886b"
+      "sha256": "c8f34b9e22474fa62bb839b04132138e30858a417e8e2ea369dada93a5a39005"
     },
     "org-plan/SKILL.md": {
       "mode": "0644",
-      "sha256": "dc973633ced22f4c9ccde71f4f16745140225844b9d30e814c51185e4d484f9e"
+      "sha256": "b610c0a3db35050beb0e7a2d0cc16309af82128e99a950f1128fadd19675ec13"
     },
     "org-plan/references/evidence-report.md": {
       "mode": "0644",
@@ -34,11 +34,23 @@
     },
     "org-plan/references/test-targets.md": {
       "mode": "0644",
-      "sha256": "c98bd533dc21c4e08c52476902454284ad190a2cb471acf38478c334c4caf2db"
+      "sha256": "50d27efb8fb1e6bf57d95b893ed1fb3dbe8cc66087bb539f594806159331c517"
     },
     "self-debug/SKILL.md": {
       "mode": "0644",
-      "sha256": "aa98c6604f2f8d4b1db9b6c7fc2fc0d237fcd7b62ab2ad0de58afc8f8bec208b"
+      "sha256": "1074f7ece19a2a719db93487d09d84b7022dc5cc93090147a14aaaf7de4ad2aa"
+    },
+    "context-mode/references/github-app-commit.md": {
+      "mode": "0644",
+      "sha256": "658265daaedea1dd99b1fcc7ce5dbbaea49fb1d0061bc8a62bfb171bafde448c"
+    },
+    "context-mode/scripts/github-index.mjs": {
+      "mode": "0644",
+      "sha256": "23941c0f65e6799ef3bc769af07cbd52547087e7810f2edcd3b89913e4503fe3"
+    },
+    "org-plan/references/autopilot-waits.md": {
+      "mode": "0644",
+      "sha256": "93bb956a0d99fafc45622cce658e9b96dc0f2145fc4e7e1124f2220a0c560e56"
     }
   },
   "schemaVersion": 1,

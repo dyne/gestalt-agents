@@ -90,6 +90,26 @@ operations; authorized local host commits retain their separate identity and
 signing checks, including offline. Installation remains explicit and does not
 configure accounts, grant permissions or replace mandatory host enforcement.
 
+### GitHub pull requests
+
+For example, ask Gestalt to “Create a PR from these changes using the GitHub
+app on branch fix/menu.” When the app is authorized and local signing or
+identity rules permit it, Gestalt uses the staged files to create one commit
+on GitHub, then fetches that commit into the checkout. This requires no local
+push credential. Private repositories still need read access for the fetch.
+The current Codex GitHub app cannot supply your GPG signature. A commit
+attributed to your GitHub account may be unsigned. When your own signature
+is required, use the configured host signer and publish the exact commit
+over Git. Adding a signature later changes the commit ID.
+
+A local-only commit request keeps your changes on the host. Existing commits
+retain their original IDs with native Git transport. When transport is
+unavailable, Gestalt can ask to recreate specific commits through the app.
+Approval is limited to the named commits, repository and destination branch.
+Replacement commits get new IDs and cannot carry the original signatures.
+The original local history stays intact.
+See the [app commit workflow](plugins/gestalt/skills/context-mode/references/github-app-commit.md).
+
 ### Runtime settings
 
 Current Codex defaults V1 agent depth to one. The former

@@ -25,7 +25,8 @@ work, to mask a stalled executor,
 or when any immediate supervision action exists.
 Never use a wait lease to await a checkpoint boundary or its continuation.
 
-For authorized PR checks start the [event watcher](test-targets.md) as an
+Follow [test targets](test-targets.md#github-actions) for fine-grained PATs.
+For authorized PR checks with Checks access start the [event watcher](test-targets.md) as an
 owned foreground process. If events are unavailable, fall back to:
 
 ```sh
